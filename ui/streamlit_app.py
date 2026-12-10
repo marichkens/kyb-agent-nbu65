@@ -36,17 +36,16 @@ st.set_page_config(page_title="KYB · NBU 65", layout="wide")
 # The language selector is hidden for now; translations stay in place (set lang = "en" to switch).
 lang = "uk"
 # Cat mascot in the sidebar header, centred (st.logo caps height at 32px, so enlarge it).
-# The sign-out button sticks to the bottom of the sidebar scroll area.
+# The sign-out button is the last item of the sidebar.
 st.logo(str(ROOT / "ui" / "assets" / "cat.png"), size="large")
-_sidebar_bg = "rgb(240, 242, 246)" if st.context.theme.type == "light" else "rgb(33, 32, 29)"
 st.markdown("""<style>
 [data-testid='stSidebarLogo'], [data-testid='stHeaderLogo'] {height: 3.6rem; max-width: none;}
 [data-testid='stSidebarHeader'] {height: auto; padding-top: 1.25rem;}
 [data-testid='stHeaderLogo'] {margin-top: 1rem;}
 [data-testid='stSidebarHeader'] > div:first-child {flex: 1; display: flex; justify-content: center; padding-left: 2rem;}
-[data-testid='stLayoutWrapper']:has(> .st-key-logout_box) {position: sticky; bottom: 0; z-index: 2;
-    padding: .75rem 0 1rem; background: SIDEBAR_BG; border-top: 1px solid rgba(128, 128, 128, .2);}
-</style>""".replace("SIDEBAR_BG", _sidebar_bg), unsafe_allow_html=True)
+[data-testid='stLayoutWrapper']:has(> .st-key-logout_box) {margin-top: 1.5rem; padding-top: 1rem;
+    border-top: 1px solid rgba(128, 128, 128, .2);}
+</style>""", unsafe_allow_html=True)
 T = lambda k: t(k, lang)  # noqa: E731
 
 # ---------------------------------------------------------------- password gate
