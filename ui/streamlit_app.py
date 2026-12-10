@@ -3,6 +3,7 @@ ownership graph -> preliminary decision -> report. Ukrainian / English."""
 
 from __future__ import annotations
 
+import base64
 import json
 import sys
 import tempfile
@@ -59,6 +60,11 @@ if _password:
     if _cookie_js:  # runs once, right after sign-in or sign-out
         components.html(_cookie_js, height=0)
     if not st.session_state.get("authed"):
+        # On the sign-in screen the cat sits centred above the form instead of the header corner
+        _cat_b64 = base64.b64encode((ROOT / "ui" / "assets" / "cat.png").read_bytes()).decode()
+        st.markdown("<style>[data-testid='stHeaderLogo'] {display: none;}</style>"
+                    f"<div style='text-align:center'><img src='data:image/png;base64,{_cat_b64}' width='110' alt=''></div>",
+                    unsafe_allow_html=True)
         st.markdown(f"## {T('login_title')}")
         st.caption(T("login_hint"))
         with st.form("login"):
