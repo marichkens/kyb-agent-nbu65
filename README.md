@@ -1,0 +1,111 @@
+# KYB-агент: попередня перевірка юрособи за Положенням НБУ №65
+
+> **Demo · synthetic data only.** English summary [below](#english-summary).
+
+## Проблема
+
+Коли юрособа відкриває рахунок, працівник банку вручну читає виписку з ЄДР, переносить дані в анкету, шукає кінцевого бенефіціара в ланцюгу власників, перевіряє санкційні списки й вирішує, які документи запросити. Це довго, і помилку легко пропустити: непрямий власник із часткою 25%, кіпрський засновник без розкритого КБВ, керівник із санкційного списку в іншій транслітерації.
+
+## Що робить агент
+
+Агент перетворює PDF-виписку на структурований профіль, проганяє 16 перевірок і видає **попередній висновок** (із Claude — 15–26 с і близько $0.06 на виписку):
+
+| Висновок | Коли |
+|---|---|
+| 🟢 **Можна продовжувати** | усі перевірки пройдено |
+| 🟠 **Потрібні документи / пояснення** | є WARN або FAIL; агент складає перелік документів для клієнта |
+| 🟣 **Стоп — ескалація до фінмоніторингу** | є STOP: санкції, припинення юрособи, зв'язок із державою-агресором |
+
+**Рішення ухвалює людина.** Агент готує доказову базу: кожен факт має сторінку й рядок виписки, кожна перевірка — посилання на вимогу.
+
+## Що видно в демо (5 хвилин)
+
+1. Завантажити PDF або обрати один із 6 синтетичних прикладів.
+2. Побачити витягнуті поля, а поруч — сторінку виписки з підсвіченим джерелом.
+3. Таблиця перевірок R01–R16: PASS / WARN / FAIL / STOP, пояснення, основа.
+4. Граф власності з непрямими частками; незазначені КБВ підсвічено.
+5. Висновок, рівень ризику, перелік документів до запиту.
+6. Завантажити звіт (PDF / HTML / JSON) українською або англійською; зафіксувати рішення працівника.
+
+| # | Кейс | Результат агента |
+|---|---|---|
+| 1 | «Чиста» ТОВ | 🟢 низький ризик |
+| 2 | ТОВ ← ТОВ ← 3 фізособи (40/35/25%), у виписці лише 2 КБВ | 🟠 агент знаходить третього КБВ (25%) |
+| 3 | Засновник — кіпрська компанія, КБВ не встановлено | 🟠 високий ризик, запит структури власності |
+| 4 | Керівник у тестовому санкційному списку латиницею | 🟣 STOP |
+| 5 | Юрособа в стані припинення | 🟣 STOP |
+| 6 | Скан із помилкою OCR у коді ЄДРПОУ | 🟠 контрольна сума ловить помилку, ручна перевірка |
+
+## Запуск
+
+Docker:
+
+```bash
+cp .env.example .env
+docker compose up --build
+```
+
+UI — http://localhost:8501, API — http://localhost:8000/docs.
+
+Локально (Python 3.12+):
+
+```bash
+make install
+make ui
+```
+
+Без `ANTHROPIC_API_KEY` агент працює з детермінованим парсером (повністю офлайн). З ключем (`KYB_EXTRACTOR=auto` або `llm`) поля витягує Claude.
+
+```bash
+make test
+```
+
+Дати у прикладах відраховуються від дати генерації (2026-12-09). Щоб демо через місяць не показувало «застарілу виписку» (R01), перегенеруйте приклади на сьогодні: `make samples-today`.
+
+## Як це влаштовано
+
+```
+PDF ─► 1 ingest ─► 2 quality ─► 3 extract ─► 4 ground ─► 5 enrich ─► 6 ownership ─► 7 rules ─► 8 scoring ─► 9 report
+        текст+      скан/OCR     Claude або    цитата є в    ЄДР (мок),    непрямі       R01–R16    ризик,       JSON/HTML/PDF
+        координати               парсер        документі?    санкції, PEP  частки                    документи    + журнал аудиту
+```
+
+- **LLM витягує, правила вирішують.** Claude лише копіює значення з цитатою; статуси ставить детермінований код.
+- **Кожен факт має джерело.** Якщо цитати немає в документі або значення не входить у цитату, поле вважається відсутнім.
+- **PDF — недовірений вхід.** Модель не має інструментів, вихід обмежено JSON-схемою.
+- **Комплаєнс змінює пороги без розробника:** `config/rules.yaml`, довідники в `config/reference/`.
+- **Відтворюваність:** кожен висновок зберігає версії правил, моделі, промпту, довідників і хеш вхідного файлу.
+
+Деталі: [docs/MEMO.md](docs/MEMO.md) (архітектурні рішення і що змінити для продакшну), [docs/adr/](docs/adr/), [docs/rules-traceability.md](docs/rules-traceability.md).
+
+## Структура
+
+```
+app/            pipeline.py, api.py, ingest/, extract/, validate/, enrich/, ownership/, rules/ (R01–R16), scoring.py, report/, audit.py
+config/         rules.yaml (пороги, ваги, основа), reference/ (країни, КВЕД, тестові санкційні/PEP-списки, мок ЄДР)
+ui/             streamlit_app.py
+samples/        6 синтетичних PDF, expected.json, генератор
+tests/          unit по правилах, e2e по 6 кейсах, тест LLM-шляху з фейковим клієнтом, eval екстракції
+docs/           MEMO.md / MEMO.pdf, adr/, rules-traceability.md
+```
+
+## Обмеження
+
+- Усі компанії, люди, коди й списки вигадані. На кожній сторінці виписки є позначка «синтетичний документ».
+- Номери пунктів Положення №65 ще не звірено з консолідованою редакцією на bank.gov.ua: у звіті вони позначені «пункт потребує звірки» (`verified: false` у `rules.yaml`).
+- ЄДР, санкційні й PEP-списки — локальні моки. Детермінований парсер знає лише формат синтетичних виписок; для реальних виписок потрібен LLM-екстрактор.
+- Поза межами демо: верифікація фізосіб, моніторинг операцій, повідомлення до Держфінмоніторингу, інтеграція з АБС.
+
+---
+
+## English summary
+
+A demo agent that turns a Ukrainian business-register (EDR) extract PDF into a structured company profile, runs 16 checks derived from NBU Regulation No.65 of 19.05.2020 and Law 361-IX, and returns a **preliminary** decision: *proceed*, *documents required* or *stop & escalate*. A bank officer makes the final call.
+
+- **The LLM extracts, rules decide.** Claude copies values with verbatim quotes under a strict JSON schema and has no tools; deterministic Python rules set PASS/WARN/FAIL/STOP.
+- **Every fact is grounded** to a page and line; ungrounded values are discarded.
+- **Ownership graph** computes indirect shares to find UBOs at ≥25%.
+- **Sanctions/PEP screening** with Ukrainian→Latin transliteration (CMU Resolution No.55) and fuzzy matching.
+- **Bilingual** UI and reports (Ukrainian / English); JSON, HTML and PDF output; audit trail with versions of rules, model, prompt and reference data.
+
+Run: `cp .env.example .env && docker compose up --build`, then open http://localhost:8501. Without an API key the agent runs fully offline with a deterministic parser.

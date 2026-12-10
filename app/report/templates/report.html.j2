@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+<meta charset="utf-8">
+<title>{{ t('report_title') }} — {{ r.profile.short_name.value or r.profile.full_name.value }}</title>
+<style>
+  :root { --ink:#1d2330; --muted:#5b6474; --line:#e3e6ec; --bg:#fafbfc; }
+  body { font: 14px/1.5 -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: var(--ink); margin: 0; background: var(--bg); }
+  main { max-width: 980px; margin: 0 auto; padding: 32px 24px 64px; background: #fff; }
+  h1 { font-size: 22px; margin: 0 0 4px; } h2 { font-size: 16px; margin: 28px 0 8px; border-bottom: 1px solid var(--line); padding-bottom: 4px; }
+  .muted { color: var(--muted); font-size: 12px; }
+  .verdict { display: flex; gap: 16px; margin: 20px 0; flex-wrap: wrap; }
+  .card { border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; min-width: 180px; }
+  .card b { display: block; font-size: 18px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; }
+  .badge { display: inline-block; color: #fff; border-radius: 4px; padding: 1px 7px; font-size: 12px; font-weight: 600; }
+  .ev { color: var(--muted); font-size: 12px; }
+  .warn-ref { color: #b26b00; font-size: 11px; }
+  ul { margin: 4px 0; padding-left: 20px; }
+</style>
+</head>
+<body><main>
+<p class="muted">{{ t('synthetic') }} {{ t('disclaimer') }}</p>
+<h1>{{ t('report_title') }}</h1>
+<div>{{ r.profile.full_name.value or '—' }}</div>
+<div class="muted">{{ t('edrpou') }}: {{ r.profile.edrpou.value or '—' }} · {{ t('as_of') }}: {{ r.as_of }} · {{ t('check_id') }}: {{ r.id }}</div>
+
+<div class="verdict">
+  <div class="card" style="border-color: {{ dcolor }}"><span class="muted">{{ t('decision') }}</span><b style="color: {{ dcolor }}">{{ r.verdict.decision_label[lang] }}</b></div>
+  <div class="card"><span class="muted">{{ t('risk') }}</span><b>{{ r.verdict.risk_label[lang] }}</b></div>
+  <div class="card"><span class="muted">{{ t('score') }}</span><b>{{ r.verdict.score }}</b></div>
+</div>
+
+<h2>{{ t('documents') }}</h2>
+{% if r.verdict.documents %}<ul>{% for d in r.verdict.documents %}<li>{{ d[lang] }}</li>{% endfor %}</ul>
+{% else %}<p>{{ t('no_documents') }}</p>{% endif %}
+
+<h2>{{ t('rules') }}</h2>
+<table>
+<tr><th>ID</th><th>{{ t('rule') }}</th><th>{{ t('status') }}</th><th>{{ t('result') }}</th><th>{{ t('basis') }}</th></tr>
+{% for x in r.rules %}
+<tr>
+  <td>{{ x.id }}</td>
+  <td>{{ x.title[lang] }}</td>
+  <td><span class="badge" style="background: {{ colors[x.status] }}">{{ x.status }}</span></td>
+  <td>{{ x.message[lang] }}
+    {% for e in x.evidence %}<div class="ev">↳ {{ t('source') }}: {{ t('page_line') }} {{ e.page }}/{{ e.line }} — «{{ e.text[:140] }}{% if e.text|length > 140 %}…{% endif %}»</div>{% endfor %}
+  </td>
+  <td>{{ x.basis[lang] }}{% if not x.basis_verified %}<div class="warn-ref">({{ t('unverified_ref') }})</div>{% endif %}</td>
+</tr>
+{% endfor %}
+</table>
+
+<h2>{{ t('ownership') }}</h2>
+<table>
+<tr><th>{{ t('field') }}</th><th>{{ t('effective_share') }}</th></tr>
+{% for o in r.ownership.owners %}<tr><td>{{ o.name }}<div class="ev">{% for p in o.paths %}{{ p|join(' → ') }}{% if not loop.last %}<br>{% endif %}{% endfor %}</div></td><td>{{ '%.2f' % o.effective_pct }}%</td></tr>{% endfor %}
+{% for u in r.ownership.unresolved %}<tr><td>{{ u.name }} ({{ u.country or '?' }})<div class="ev">{{ t('unresolved') }}: {{ u.reason }}</div></td><td>{{ '%.2f' % u.pct_of_parent }}% ?</td></tr>{% endfor %}
+</table>
+
+<h2>{{ t('fields') }}</h2>
+<table>
+<tr><th>{{ t('field') }}</th><th>{{ t('value') }}</th><th>{{ t('page_line') }}</th></tr>
+{% for key, label in fields %}{% set f = r.profile[key] %}
+<tr><td>{{ label }}</td><td>{{ f.value if f.value is not none else '—' }}</td><td class="ev">{% if f.evidence %}{{ f.evidence.page }}/{{ f.evidence.line }}{% endif %}</td></tr>
+{% endfor %}
+{% if r.profile.head %}<tr><td>{{ 'Керівник' if lang == 'uk' else 'Director' }}</td><td>{{ r.profile.head.name }}, {{ r.profile.head.role }}</td><td class="ev">{{ r.profile.head.evidence.page }}/{{ r.profile.head.evidence.line }}</td></tr>{% endif %}
+{% for b in r.profile.beneficiaries %}<tr><td>{{ 'КБВ' if lang == 'uk' else 'UBO' }}</td><td>{{ b.name }}, {{ b.citizenship }}, {{ b.influence }}, {{ b.share_pct }}%</td><td class="ev">{{ b.evidence.page }}/{{ b.evidence.line }}</td></tr>{% endfor %}
+{% for k in r.profile.kved %}<tr><td>{{ 'КВЕД' if lang == 'uk' else 'Activity (KVED)' }}</td><td>{{ k.code }} {{ k.name }}{% if k.primary %} *{% endif %}</td><td class="ev">{{ k.evidence.page }}/{{ k.evidence.line }}</td></tr>{% endfor %}
+</table>
+{% if r.grounding.ungrounded %}<p class="warn-ref">{{ t('ungrounded') }}: {{ r.grounding.ungrounded|join('; ') }}</p>{% endif %}
+
+<h2>{{ t('audit') }}</h2>
+<table>
+<tr><th>#</th><th>Step</th><th>ms</th><th>{{ t('result') }}</th></tr>
+{% for s in r.audit %}<tr><td>{{ s.step }}</td><td>{{ s.name }}</td><td>{{ s.duration_ms }}</td><td>{{ s.summary }}</td></tr>{% endfor %}
+</table>
+
+<h2>{{ t('versions') }}</h2>
+<p class="ev">app {{ r.versions.app }} · ruleset {{ r.versions.ruleset }} · {{ t('extractor') }} {{ r.versions.extractor }}{% if r.versions.model %} ({{ r.versions.model }}, {{ r.versions.prompt }}){% endif %} · registry {{ r.versions.registry }} · sanctions {{ r.versions.sanctions_list }} · PEP {{ r.versions.pep_list }}<br>
+input sha256 {{ r.input.sha256[:16] }}… · {% for k, v in r.versions.reference_files.items() %}{{ k }}:{{ v }} {% endfor %}</p>
+</main></body></html>

@@ -1,0 +1,8 @@
+# ILLUSTRATIVE local list. Production: an external data provider with
+# counts of entities registered at an address / per person.
+version: "demo-2026-12"
+addresses:
+  - {pattern: "м. Київ, вул. Лугова, буд. 17", entities: 37}
+  - {pattern: "м. Харків, вул. Вигадана, буд. 3", entities: 22}
+persons:
+  - {name: "ОСТАПЧУК ВІКТОР ГЕННАДІЙОВИЧ", role: "керівник", entities: 41}

@@ -1,0 +1,66 @@
+{
+  "01_clean": {
+    "title": "«Чиста» ТОВ",
+    "file": "01_clean.pdf",
+    "as_of": "2026-12-09",
+    "decision": "proceed",
+    "risk_level": "low",
+    "statuses": {}
+  },
+  "02_complex_ownership": {
+    "title": "Складна власність",
+    "file": "02_complex_ownership.pdf",
+    "as_of": "2026-12-09",
+    "decision": "request_docs",
+    "risk_level": "medium",
+    "statuses": {
+      "R07": "WARN",
+      "R15": "WARN"
+    }
+  },
+  "03_nonresident": {
+    "title": "Нерезидент у власності",
+    "file": "03_nonresident.pdf",
+    "as_of": "2026-12-09",
+    "decision": "request_docs",
+    "risk_level": "high",
+    "statuses": {
+      "R06": "FAIL",
+      "R08": "WARN",
+      "R12": "WARN",
+      "R13": "WARN",
+      "R14": "WARN"
+    }
+  },
+  "04_sanctions_hit": {
+    "title": "Санкційний збіг",
+    "file": "04_sanctions_hit.pdf",
+    "as_of": "2026-12-09",
+    "decision": "stop_escalate",
+    "risk_level": "unacceptable",
+    "statuses": {
+      "R09": "STOP"
+    }
+  },
+  "05_terminating": {
+    "title": "В стані припинення",
+    "file": "05_terminating.pdf",
+    "as_of": "2026-12-09",
+    "decision": "stop_escalate",
+    "risk_level": "unacceptable",
+    "statuses": {
+      "R03": "STOP"
+    }
+  },
+  "06_scan_ocr_error": {
+    "title": "Скан низької якості",
+    "file": "06_scan_ocr_error.pdf",
+    "as_of": "2026-12-09",
+    "decision": "request_docs",
+    "risk_level": "high",
+    "statuses": {
+      "R04": "FAIL",
+      "R02": "FAIL"
+    }
+  }
+}

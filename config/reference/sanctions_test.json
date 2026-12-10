@@ -1,0 +1,14 @@
+{
+  "version": "test-2026-12-01",
+  "note": "SYNTHETIC test list for the demo. All entries are fictional. Production uses NSDC/EU/OFAC/UK snapshots with version log.",
+  "entries": [
+    {"id": "TST-NSDC-0001", "list": "TEST-NSDC", "type": "person", "name": "Zarichnyi Volodymyr Hnatovych",
+     "aliases": ["Zarechny Vladimir Ignatyevich", "Зарічний Володимир"], "details": "fictional test entry"},
+    {"id": "TST-EU-0102", "list": "TEST-EU", "type": "person", "name": "Kuzmenko Arkadii Lvovych",
+     "aliases": ["Kuzmenko Arkady"], "details": "fictional test entry"},
+    {"id": "TST-OFAC-0310", "list": "TEST-OFAC", "type": "entity", "name": "Northline Metals Trading FZE",
+     "aliases": ["Northline Metals"], "details": "fictional test entry"},
+    {"id": "TST-UK-0044", "list": "TEST-UK", "type": "person", "name": "Belov Stanislav Gennadyevich",
+     "aliases": [], "details": "fictional test entry"}
+  ]
+}

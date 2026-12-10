@@ -1,0 +1,10 @@
+{
+  "version": "test-2026-12-01",
+  "note": "SYNTHETIC test PEP list. All entries are fictional.",
+  "entries": [
+    {"id": "PEP-T-0007", "name": "Hrytsai Oleksandra Viktorivna", "aliases": ["Грицай Олександра Вікторівна"],
+     "details": "fictional: deputy head of a regional administration (domestic PEP)"},
+    {"id": "PEP-T-0019", "name": "Romaniuk Ihor Stepanovych", "aliases": [],
+     "details": "fictional: member of a state-owned company supervisory board"}
+  ]
+}

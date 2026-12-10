@@ -1,0 +1,7 @@
+# ILLUSTRATIVE demo lists. Production: FATF lists, the Cabinet of Ministers list of
+# offshore zones, NSDC decisions and the bank's own country-risk methodology.
+version: "demo-2026-12"
+aggressor: [RU]                # STOP / unacceptably high risk (R11)
+high_risk: [KP, IR, MM, BY, SY] # EDD (R08)
+elevated:  [CY, VG, BZ, PA, SC, AE, MT]  # non-resident holding / offshore-like: EDD questions (R08)
+aggressor_address_markers: ["москва", "санкт-петербург", "російська федерація", "росія", "рф,"]

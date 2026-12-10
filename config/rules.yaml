@@ -1,0 +1,121 @@
+# Rule set: NBU Regulation No.65 of 19.05.2020 ("Положення №65 від 19.05.2020")
+# Compliance owns this file. Changing thresholds / weights / references does not
+# require a code release.
+#
+# `basis.verified: false` means the exact point number has not yet been checked
+# against the consolidated text on bank.gov.ua (stage 1 of the plan). The demo
+# cites the annex / section level only until a compliance officer confirms it.
+
+ruleset:
+  id: nbu65-bank
+  title_uk: "Положення №65 від 19.05.2020 (банки)"
+  title_en: "NBU Regulation No.65 of 19.05.2020 (banks)"
+  version: "2026.12.0"
+
+thresholds:
+  extract_max_age_days: 30          # R01
+  young_company_months: 6           # R13
+  recent_change_months: 6           # R13
+  kbv_threshold_pct: 25             # R07: "не менше 25 відсотків"
+  kbv_share_tolerance_pct: 0.5      # R07: rounding tolerance
+  sanctions_exact_score: 95         # R09: STOP at or above
+  sanctions_partial_score: 82       # R09: WARN at or above
+  pep_match_score: 90               # R10
+  mass_registration_min: 10         # R14: entities at one address / per person
+
+# Points added to the risk score per status; the rule may override with its own weight.
+status_points:
+  PASS: 0
+  WARN: 10
+  FAIL: 25
+  STOP: 100
+
+# Risk levels by total score. STOP always yields "unacceptable".
+risk_levels:
+  - {level: low,          max_score: 9}
+  - {level: medium,       max_score: 29}
+  - {level: high,         max_score: 99}
+  - {level: unacceptable, max_score: 100000}
+
+# Rule weights multiply status_points (1.0 by default).
+rules:
+  R01:
+    title_uk: "Свіжість виписки"
+    title_en: "Extract freshness"
+    weight: 0.5
+    basis: {uk: "Внутрішні правила банку", en: "Bank internal policy", verified: true}
+  R02:
+    title_uk: "Звірка з ЄДР на дату перевірки"
+    title_en: "Cross-check with the Unified State Register"
+    weight: 1.0
+    basis: {uk: "Положення №65, додаток 2 — верифікація за офіційними джерелами", en: "Reg. 65, Annex 2 — verification against official sources", verified: false}
+  R03:
+    title_uk: "Стан юрособи: не припиняється, не банкрут"
+    title_en: "Legal status: not in liquidation or bankruptcy"
+    weight: 1.0
+    basis: {uk: "Положення №65, додаток 2; ризик-орієнтований підхід", en: "Reg. 65, Annex 2; risk-based approach", verified: false}
+  R04:
+    title_uk: "Валідність коду ЄДРПОУ (контрольна сума)"
+    title_en: "EDRPOU code checksum"
+    weight: 1.0
+    basis: {uk: "Якість даних", en: "Data quality", verified: true}
+  R05:
+    title_uk: "Повнота ідентифікаційних даних"
+    title_en: "Completeness of identification data"
+    weight: 0.5
+    basis: {uk: "Закон 361-IX, ст. 11; Положення №65, додаток 2", en: "Law 361-IX, Art. 11; Reg. 65, Annex 2", verified: false}
+  R06:
+    title_uk: "КБВ зазначено або обґрунтовано відсутність"
+    title_en: "UBO disclosed or absence justified"
+    weight: 1.0
+    basis: {uk: "Положення №65, додаток 4", en: "Reg. 65, Annex 4", verified: false}
+  R07:
+    title_uk: "КБВ відповідає ланцюгу володіння (≥25%)"
+    title_en: "UBO consistent with ownership chain (≥25%)"
+    weight: 1.0
+    basis: {uk: "Закон 361-IX (визначення КБВ); Положення №65, додаток 4", en: "Law 361-IX (UBO definition); Reg. 65, Annex 4", verified: false}
+  R08:
+    title_uk: "Нерезиденти і юрисдикції підвищеного ризику"
+    title_en: "Non-residents and higher-risk jurisdictions"
+    weight: 1.0
+    basis: {uk: "Положення №65, критерії ризику", en: "Reg. 65, risk criteria", verified: false}
+  R09:
+    title_uk: "Санкційний скринінг"
+    title_en: "Sanctions screening"
+    weight: 1.0
+    basis: {uk: "Санкційні списки РНБО, ЄС, OFAC, UK", en: "NSDC, EU, OFAC, UK sanctions lists", verified: true}
+  R10:
+    title_uk: "PEP-скринінг КБВ і керівника"
+    title_en: "PEP screening of UBOs and director"
+    weight: 1.0
+    basis: {uk: "Закон 361-IX; Положення №65 (PEP)", en: "Law 361-IX; Reg. 65 (PEPs)", verified: false}
+  R11:
+    title_uk: "Зв'язок із державою-агресором"
+    title_en: "Link to the aggressor state"
+    weight: 1.0
+    basis: {uk: "Положення №65, критерії ризику; внутрішні правила", en: "Reg. 65, risk criteria; internal policy", verified: false}
+  R12:
+    title_uk: "КВЕД високого ризику"
+    title_en: "High-risk activity code (KVED)"
+    weight: 1.0
+    basis: {uk: "Внутрішній перелік банку", en: "Bank internal list", verified: true}
+  R13:
+    title_uk: "Молода компанія / нещодавні зміни"
+    title_en: "Young company / recent changes"
+    weight: 0.5
+    basis: {uk: "Внутрішні правила банку", en: "Bank internal policy", verified: true}
+  R14:
+    title_uk: "Масова адреса, керівник чи засновник"
+    title_en: "Mass registration address / director / founder"
+    weight: 1.0
+    basis: {uk: "Ознаки фіктивності", en: "Shell-company indicators", verified: true}
+  R15:
+    title_uk: "Повноваження підписанта та обмеження"
+    title_en: "Signatory powers and limitations"
+    weight: 0.5
+    basis: {uk: "Положення №65, додаток 2 — представник клієнта", en: "Reg. 65, Annex 2 — client representative", verified: false}
+  R16:
+    title_uk: "Збіг виписки з анкетою клієнта"
+    title_en: "Extract vs. client questionnaire"
+    weight: 0.5
+    basis: {uk: "Положення №65, додаток 2", en: "Reg. 65, Annex 2", verified: false}

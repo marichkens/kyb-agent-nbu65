@@ -1,0 +1,255 @@
+"""Streamlit demo: upload an EDR extract -> fields with sources -> checks ->
+ownership graph -> preliminary decision -> report. Ukrainian / English."""
+
+from __future__ import annotations
+
+import json
+import sys
+import tempfile
+from datetime import date
+from pathlib import Path
+
+import pymupdf
+import streamlit as st
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from app.audit import Store  # noqa: E402
+from app.extract.llm_extractor import ExtractionError  # noqa: E402
+from app.extract.llm_extractor import available as llm_available
+from app.extract.schema import Questionnaire  # noqa: E402
+from app.ingest.pdf_text import parse_pdf  # noqa: E402
+from app.pipeline import run_check  # noqa: E402
+from app.report.i18n import DECISION_COLORS, FIELD_LABELS, STATUS_COLORS, t  # noqa: E402
+from app.report.render import to_html, to_pdf  # noqa: E402
+
+SAMPLES = ROOT / "samples"
+EXPECTED = json.loads((SAMPLES / "expected.json").read_text("utf-8"))
+
+st.set_page_config(page_title="KYB · NBU 65", layout="wide")
+
+# ---------------------------------------------------------------- sidebar
+lang = st.sidebar.radio("Мова / Language", ["uk", "en"], format_func=lambda x: {"uk": "Українська", "en": "English"}[x],
+                        horizontal=True)
+T = lambda k: t(k, lang)  # noqa: E731
+st.sidebar.markdown(f"### {T('app_title')}")
+st.sidebar.caption(T("synthetic"))
+
+uploaded = st.sidebar.file_uploader(T("upload"), type=["pdf"])
+sample_ids = list(EXPECTED)
+sample = st.sidebar.selectbox(T("or_sample"), sample_ids,
+                              format_func=lambda c: f"{c[:2]} · {EXPECTED[c]['title']}")
+q_file = st.sidebar.file_uploader(T("questionnaire"), type=["json"])
+use_sample_q = False
+if not uploaded and (SAMPLES / f"{sample}.questionnaire.json").exists():
+    use_sample_q = st.sidebar.checkbox("+ анкета з прикладу" if lang == "uk" else "+ sample questionnaire", value=False)
+as_of = st.sidebar.date_input(T("as_of"), value=date.today())
+modes = ["auto", "parser", "llm"]
+mode = st.sidebar.selectbox(T("extractor"), modes,
+                            help=("auto: Claude, якщо задано ANTHROPIC_API_KEY, інакше детермінований парсер"
+                                  if lang == "uk" else "auto: Claude if ANTHROPIC_API_KEY is set, else the deterministic parser"))
+if mode == "llm" and not llm_available():
+    st.sidebar.warning("ANTHROPIC_API_KEY не задано" if lang == "uk" else "ANTHROPIC_API_KEY is not set")
+run = st.sidebar.button(T("run"), type="primary", use_container_width=True)
+
+# ---------------------------------------------------------------- run
+if run:
+    with tempfile.TemporaryDirectory() as td:
+        if uploaded:
+            pdf_bytes, name = uploaded.getvalue(), uploaded.name
+        else:
+            pdf_bytes, name = (SAMPLES / EXPECTED[sample]["file"]).read_bytes(), EXPECTED[sample]["file"]
+        q = None
+        if q_file:
+            q = Questionnaire.model_validate(json.loads(q_file.getvalue()))
+        elif use_sample_q:
+            q = Questionnaire.model_validate_json((SAMPLES / f"{sample}.questionnaire.json").read_text("utf-8"))
+        path = Path(td) / "input.pdf"
+        path.write_bytes(pdf_bytes)
+        try:
+            with st.spinner("…"):
+                result = run_check(path, as_of=as_of, questionnaire=q, extractor=mode, file_name=name)
+        except ExtractionError as e:
+            st.error(str(e))
+            st.stop()
+        Store().save(result)
+        st.session_state["result"] = result.model_dump(mode="json")
+        st.session_state["pdf"] = pdf_bytes
+
+r = st.session_state.get("result")
+if not r:
+    st.title(T("app_title"))
+    st.info(T("disclaimer"))
+    st.markdown(
+        "**1.** PDF → **2.** поля з джерелом → **3.** R01–R16 → **4.** граф власності → **5.** висновок і документи → **6.** звіт"
+        if lang == "uk" else
+        "**1.** PDF → **2.** fields with sources → **3.** R01–R16 → **4.** ownership graph → **5.** decision and documents → **6.** report")
+    st.stop()
+
+pdf_bytes: bytes = st.session_state["pdf"]
+
+
+@st.cache_data(show_spinner=False)
+def _parsed(b: bytes):
+    with tempfile.NamedTemporaryFile(suffix=".pdf") as f:
+        f.write(b)
+        f.flush()
+        return parse_pdf(f.name)
+
+
+def page_image(evidence_list: list[dict]) -> bytes | None:
+    """Render the page of the first evidence item with all its lines highlighted."""
+    if not evidence_list:
+        return None
+    doc = _parsed(pdf_bytes)
+    page_no = evidence_list[0]["page"]
+    pdf = pymupdf.open(stream=pdf_bytes, filetype="pdf")
+    page = pdf[page_no - 1]
+    for e in evidence_list:
+        if e["page"] != page_no:
+            continue
+        ll = doc.find(e["text"])
+        if ll:
+            for x0, top, x1, bottom in ll.bboxes:
+                annot = page.add_highlight_annot(pymupdf.Rect(x0 - 1, top - 1, x1 + 1, bottom + 1))
+                annot.set_colors(stroke=(1, 0.85, 0.2))
+                annot.update()
+    return page.get_pixmap(dpi=110).tobytes("png")
+
+
+def badge(status: str) -> str:
+    return (f"<span style='background:{STATUS_COLORS[status]};color:#fff;border-radius:4px;"
+            f"padding:1px 8px;font-weight:600;font-size:0.85em'>{status}</span>")
+
+
+# ---------------------------------------------------------------- header
+v, p = r["verdict"], r["profile"]
+st.caption(T("disclaimer"))
+st.markdown(f"## {p['full_name']['value'] or '—'}")
+st.caption(f"{T('edrpou')}: {p['edrpou']['value'] or '—'} · {T('as_of')}: {r['as_of']} · "
+           f"{T('check_id')}: {r['id']} · {T('extractor')}: {r['versions']['extractor']}")
+c1, c2, c3, c4 = st.columns([2, 1, 1, 1])
+c1.markdown(f"<div style='border:2px solid {DECISION_COLORS[v['decision']]};border-radius:8px;padding:8px 14px'>"
+            f"<div style='font-size:0.8em;color:#666'>{T('decision')}</div>"
+            f"<div style='font-size:1.3em;font-weight:700;color:{DECISION_COLORS[v['decision']]}'>"
+            f"{v['decision_label'][lang]}</div></div>", unsafe_allow_html=True)
+c2.metric(T("risk"), v["risk_label"][lang])
+c3.metric(T("score"), v["score"])
+c4.metric("WARN / FAIL / STOP", f"{v['counts']['WARN']} / {v['counts']['FAIL']} / {v['counts']['STOP']}")
+
+d1, d2, d3, _ = st.columns([1, 1, 1, 2])
+d1.download_button(T("download_pdf"), to_pdf(r, lang), f"kyb-{r['id']}-{lang}.pdf", "application/pdf")
+d2.download_button(T("download_html"), to_html(r, lang), f"kyb-{r['id']}-{lang}.html", "text/html")
+d3.download_button(T("download_json"), json.dumps(r, ensure_ascii=False, indent=2), f"kyb-{r['id']}.json",
+                   "application/json")
+
+tabs = st.tabs([T("decision"), T("rules"), T("fields"), T("ownership"), T("audit"), T("officer_decision")])
+
+# ---------------------------------------------------------------- decision
+with tabs[0]:
+    st.markdown(f"#### {T('documents')}")
+    if v["documents"]:
+        for d in v["documents"]:
+            st.markdown(f"- {d[lang]}")
+    else:
+        st.success(T("no_documents"))
+    flagged = [x for x in r["rules"] if x["status"] in ("WARN", "FAIL", "STOP")]
+    if flagged:
+        st.markdown("#### " + ("Що знайшов агент" if lang == "uk" else "What the agent found"))
+        for x in flagged:
+            st.markdown(f"{badge(x['status'])} **{x['id']} · {x['title'][lang]}** — {x['message'][lang]}",
+                        unsafe_allow_html=True)
+
+# ---------------------------------------------------------------- rules
+with tabs[1]:
+    for x in r["rules"]:
+        ref = x["basis"][lang] + ("" if x["basis_verified"] else f" · _{T('unverified_ref')}_")
+        with st.expander(f"{x['id']} · {x['status']} · {x['title'][lang]}", expanded=x["status"] in ("FAIL", "STOP")):
+            st.markdown(f"{badge(x['status'])} {x['message'][lang]}", unsafe_allow_html=True)
+            st.caption(f"{T('basis')}: {ref}")
+            if x["evidence"]:
+                for e in x["evidence"]:
+                    st.caption(f"↳ {T('page_line')} {e['page']}/{e['line']}: «{e['text']}»")
+                if st.toggle(T("source_highlight"), key=f"hl-{x['id']}"):
+                    img = page_image(x["evidence"])
+                    if img:
+                        st.image(img)
+
+# ---------------------------------------------------------------- fields
+with tabs[2]:
+    idx = 0 if lang == "uk" else 1
+    rows = []
+    for key, labels in FIELD_LABELS.items():
+        f = p[key]
+        ev = f["evidence"]
+        rows.append({T("field"): labels[idx], T("value"): "" if f["value"] is None else str(f["value"]),
+                     T("page_line"): f"{ev['page']}/{ev['line']}" if ev else "—"})
+    if p["head"]:
+        rows.append({T("field"): "Керівник" if lang == "uk" else "Director",
+                     T("value"): f"{p['head']['name']}, {p['head']['role']}",
+                     T("page_line"): f"{p['head']['evidence']['page']}/{p['head']['evidence']['line']}"})
+    for b in p["beneficiaries"]:
+        rows.append({T("field"): "КБВ" if lang == "uk" else "UBO",
+                     T("value"): f"{b['name']} · {b['citizenship']} · {b['influence']} · {b['share_pct']}%",
+                     T("page_line"): f"{b['evidence']['page']}/{b['evidence']['line']}"})
+    for f in p["founders"]:
+        rows.append({T("field"): "Засновник" if lang == "uk" else "Founder",
+                     T("value"): f"{f['name']} · {f['kind']} · {f['country']} · {f['share_pct']}%",
+                     T("page_line"): f"{f['evidence']['page']}/{f['evidence']['line']}"})
+    for k in p["kved"]:
+        rows.append({T("field"): "КВЕД" if lang == "uk" else "KVED",
+                     T("value"): f"{k['code']} {k['name']}{' *' if k['primary'] else ''}",
+                     T("page_line"): f"{k['evidence']['page']}/{k['evidence']['line']}"})
+    left, right = st.columns([3, 2])
+    left.dataframe(rows, use_container_width=True, hide_index=True, height=600)
+    all_ev = [p[k]["evidence"] for k in FIELD_LABELS if p[k]["evidence"]]
+    all_ev += [x["evidence"] for x in p["beneficiaries"] + p["founders"] + p["kved"]]
+    if p["head"]:
+        all_ev.append(p["head"]["evidence"])
+    img = page_image(all_ev)
+    if img:
+        right.image(img, caption=T("source_highlight"))
+    if r["grounding"]["ungrounded"]:
+        st.warning(f"{T('ungrounded')}: " + "; ".join(r["grounding"]["ungrounded"]))
+
+# ---------------------------------------------------------------- ownership
+with tabs[3]:
+    own = r["ownership"]
+    target = p["short_name"]["value"] or p["full_name"]["value"] or "TARGET"
+    declared = {b["name"] for b in p["beneficiaries"]}
+    def q(x: str) -> str:
+        return x.replace("\\", "\\\\").replace('"', '\\"')
+
+    lines = ['digraph G { rankdir=BT; node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11];',
+             f'"{q(target)}" [fillcolor="#dbe7ff"];']
+    persons = {o["name"]: o["effective_pct"] for o in own["owners"]}
+    for e in own["edges"]:
+        for n in (e["src"], e["dst"]):
+            if n in persons:
+                color = "#d6f5de" if n in declared else "#ffe2b3"
+                lines.append(f'"{q(n)}" [fillcolor="{color}", label="{q(n)}\\n{persons[n]:.2f}%"];')
+        lines.append(f'"{q(e["src"])}" -> "{q(e["dst"])}" [label="{e["pct"]:.0f}%"];')
+    for u in own["unresolved"]:
+        lines.append(f'"{q(u["name"])}" [fillcolor="#f8c9c4", label="{q(u["name"])}\\n({u.get("country") or "?"}) ?"];')
+    lines.append("}")
+    st.graphviz_chart("\n".join(lines))
+    st.caption("🟩 КБВ зазначений у виписці · 🟧 не зазначений · 🟥 нерозкритий власник"
+               if lang == "uk" else "🟩 UBO declared in the extract · 🟧 not declared · 🟥 unresolved owner")
+
+# ---------------------------------------------------------------- audit
+with tabs[4]:
+    st.dataframe(r["audit"], use_container_width=True, hide_index=True)
+    st.json(r["versions"], expanded=False)
+
+# ---------------------------------------------------------------- officer decision
+with tabs[5]:
+    st.caption(T("disclaimer"))
+    with st.form("decision"):
+        officer = st.text_input(T("officer"))
+        options = ["approve", "request_docs", "escalate", "reject"]
+        dec = st.selectbox(T("officer_decision"), options)
+        comment = st.text_area(T("comment"))
+        if st.form_submit_button(T("save_decision")) and officer:
+            Store().record_decision(r["id"], officer, dec, comment)
+            st.success(T("decision_saved"))
