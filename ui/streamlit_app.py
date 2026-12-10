@@ -35,7 +35,10 @@ st.set_page_config(page_title="KYB · NBU 65", layout="wide")
 # ---------------------------------------------------------------- sidebar
 # The language selector is hidden for now; translations stay in place (set lang = "en" to switch).
 lang = "uk"
-st.sidebar.image(str(ROOT / "ui" / "assets" / "cat.png"), width=130)
+# Cat mascot in the sidebar header, on one line with the collapse arrow (st.logo caps height at 32px, so enlarge it)
+st.logo(str(ROOT / "ui" / "assets" / "cat.png"), size="large")
+st.markdown("<style>[data-testid='stSidebarLogo'], [data-testid='stHeaderLogo'] {height: 3.6rem; max-width: none;}</style>",
+            unsafe_allow_html=True)
 T = lambda k: t(k, lang)  # noqa: E731
 
 # ---------------------------------------------------------------- password gate
