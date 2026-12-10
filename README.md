@@ -1,5 +1,9 @@
 # KYB-агент: попередня перевірка юрособи за Положенням НБУ №65
 
+> ### 🐱 [Живе демо → kyb-agent-nbu65-production.up.railway.app](https://kyb-agent-nbu65-production.up.railway.app/)
+>
+> Завантажте PDF-виписку з ЄДР або оберіть один із 6 синтетичних прикладів — і за пів хвилини агент покаже витягнуті поля з підсвіченим джерелом у документі, 16 перевірок за Положенням НБУ №65, граф власності з непрямими частками й попередній висновок зі звітом. Демо захищене паролем — доступ за запитом.
+>
 > **Demo · synthetic data only.** English summary [below](#english-summary).
 
 ## Проблема
@@ -25,7 +29,7 @@
 3. Таблиця перевірок R01–R16: PASS / WARN / FAIL / STOP, пояснення, основа.
 4. Граф власності з непрямими частками; незазначені КБВ підсвічено.
 5. Висновок, рівень ризику, перелік документів до запиту.
-6. Завантажити звіт (PDF / HTML / JSON) українською або англійською; зафіксувати рішення працівника.
+6. Завантажити звіт (PDF / HTML / JSON); зафіксувати рішення працівника. Інтерфейс поки лише українською, англійські звіти доступні через API (`?lang=en`).
 
 | # | Кейс | Результат агента |
 |---|---|---|
@@ -103,6 +107,8 @@ docs/           MEMO.md / MEMO.pdf, adr/, rules-traceability.md
 ## English summary
 
 A demo agent that turns a Ukrainian business-register (EDR) extract PDF into a structured company profile, runs 16 checks derived from NBU Regulation No.65 of 19.05.2020 and Law 361-IX, and returns a **preliminary** decision: *proceed*, *documents required* or *stop & escalate*. A bank officer makes the final call.
+
+**Live demo:** https://kyb-agent-nbu65-production.up.railway.app/ (password-protected, access on request; Ukrainian UI, synthetic data only).
 
 - **The LLM extracts, rules decide.** Claude copies values with verbatim quotes under a strict JSON schema and has no tools; deterministic Python rules set PASS/WARN/FAIL/STOP.
 - **Every fact is grounded** to a page and line; ungrounded values are discarded.
