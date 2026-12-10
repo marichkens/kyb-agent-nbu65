@@ -5,6 +5,13 @@ from __future__ import annotations
 STRINGS: dict[str, dict[str, str]] = {
     "app_title": {"uk": "KYB-перевірка юрособи за Положенням НБУ №65", "en": "Legal entity KYB pre-check (NBU Regulation No.65)"},
     "report_title": {"uk": "Попередній висновок KYB", "en": "Preliminary KYB conclusion"},
+    "login_title": {"uk": "Вхід до демо", "en": "Demo sign-in"},
+    "login_hint": {"uk": "Демо захищене паролем. Після входу браузер пам'ятає вас 1 день.",
+                   "en": "The demo is password-protected. After signing in, this browser stays signed in for 1 day."},
+    "password": {"uk": "Пароль", "en": "Password"},
+    "login": {"uk": "Увійти", "en": "Sign in"},
+    "wrong_password": {"uk": "Невірний пароль", "en": "Wrong password"},
+    "logout": {"uk": "Вийти", "en": "Sign out"},
     "disclaimer": {
         "uk": "Попередній висновок агента. Рішення про встановлення ділових відносин ухвалює працівник банку.",
         "en": "Preliminary conclusion by the agent. The decision on the business relationship is made by a bank officer.",

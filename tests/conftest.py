@@ -14,6 +14,7 @@ os.environ.setdefault("KYB_SKIP_DOTENV", "1")  # tests never pick up a local .en
 @pytest.fixture(autouse=True)
 def _tmp_data(tmp_path, monkeypatch):
     monkeypatch.setenv("KYB_DATA_DIR", str(tmp_path))
+    monkeypatch.delenv("KYB_UI_PASSWORD", raising=False)
 
 
 @pytest.fixture(scope="session")

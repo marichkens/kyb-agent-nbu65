@@ -6,16 +6,19 @@ from __future__ import annotations
 import json
 import sys
 import tempfile
+import time
 from datetime import date
 from pathlib import Path
 
 import pymupdf
 import streamlit as st
+import streamlit.components.v1 as components
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from app.audit import Store  # noqa: E402
+from app.auth import COOKIE_NAME, check_password, clear_cookie_js, configured_password, make_token, set_cookie_js, verify_token
 from app.extract.llm_extractor import ExtractionError  # noqa: E402
 from app.extract.llm_extractor import available as llm_available
 from app.extract.schema import Questionnaire  # noqa: E402
@@ -33,6 +36,36 @@ st.set_page_config(page_title="KYB · NBU 65", layout="wide")
 lang = st.sidebar.radio("Мова / Language", ["uk", "en"], format_func=lambda x: {"uk": "Українська", "en": "English"}[x],
                         horizontal=True)
 T = lambda k: t(k, lang)  # noqa: E731
+
+# ---------------------------------------------------------------- password gate
+_password = configured_password()
+if _password:
+    # st.context.cookies is fixed for the browser session, so after sign-out ignore it until a new sign-in
+    _cookie = st.context.cookies.get(COOKIE_NAME)
+    if not st.session_state.get("authed") and not st.session_state.get("signed_out") and verify_token(_cookie, _password):
+        st.session_state["authed"] = True
+    _cookie_js = st.session_state.pop("cookie_js", None)
+    if _cookie_js:  # runs once, right after sign-in or sign-out
+        components.html(_cookie_js, height=0)
+    if not st.session_state.get("authed"):
+        st.markdown(f"## {T('login_title')}")
+        st.caption(T("login_hint"))
+        with st.form("login"):
+            pw = st.text_input(T("password"), type="password")
+            if st.form_submit_button(T("login"), type="primary"):
+                if check_password(pw, _password):
+                    st.session_state.update(authed=True, signed_out=False)
+                    st.session_state["cookie_js"] = set_cookie_js(make_token(_password))
+                    st.rerun()
+                time.sleep(1)  # slows down guessing
+                st.error(T("wrong_password"))
+        st.stop()
+    if st.sidebar.button(T("logout")):
+        for k in list(st.session_state):
+            del st.session_state[k]
+        st.session_state.update(signed_out=True, cookie_js=clear_cookie_js())
+        st.rerun()
+
 st.sidebar.markdown(f"### {T('app_title')}")
 st.sidebar.caption(T("synthetic"))
 

@@ -56,6 +56,8 @@ make ui
 
 Без `ANTHROPIC_API_KEY` агент працює з детермінованим парсером (повністю офлайн). З ключем (`KYB_EXTRACTOR=auto` або `llm`) поля витягує Claude.
 
+**Пароль на демо.** Якщо задати `KYB_UI_PASSWORD` у `.env` (або у змінних середовища хостингу), інтерфейс спершу просить пароль. Після входу браузер отримує підписану куку на 1 день: у ній лише термін дії та HMAC, сам пароль не зберігається. Зміна пароля скасовує всі видані куки. Без `KYB_UI_PASSWORD` демо відкрите — так можна лише локально.
+
 ```bash
 make test
 ```
@@ -108,4 +110,4 @@ A demo agent that turns a Ukrainian business-register (EDR) extract PDF into a s
 - **Sanctions/PEP screening** with Ukrainian→Latin transliteration (CMU Resolution No.55) and fuzzy matching.
 - **Bilingual** UI and reports (Ukrainian / English); JSON, HTML and PDF output; audit trail with versions of rules, model, prompt and reference data.
 
-Run: `cp .env.example .env && docker compose up --build`, then open http://localhost:8501. Without an API key the agent runs fully offline with a deterministic parser.
+Run: `cp .env.example .env && docker compose up --build`, then open http://localhost:8501. Without an API key the agent runs fully offline with a deterministic parser. Set `KYB_UI_PASSWORD` to protect the demo with a password; a signed cookie keeps the browser signed in for 1 day.
