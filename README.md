@@ -1,10 +1,9 @@
 # KYB-агент: попередня перевірка юрособи за Положенням НБУ №65
 
-> ### 🐱 [Живе демо → kyb-agent-nbu65-production.up.railway.app](https://kyb-agent-nbu65-production.up.railway.app/)
+> ### 🐱 [DEMO](https://kyb-agent-nbu65-production.up.railway.app/)
 >
-> Завантажте PDF-виписку з ЄДР або оберіть один із 6 синтетичних прикладів — і за пів хвилини агент покаже витягнуті поля з підсвіченим джерелом у документі, 16 перевірок за Положенням НБУ №65, граф власності з непрямими частками й попередній висновок зі звітом. Демо захищене паролем — доступ за запитом.
 >
-> **Demo · synthetic data only.** English summary [below](#english-summary).
+> **Demo · synthetic data only.**
 
 ## Проблема
 
