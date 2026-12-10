@@ -33,8 +33,9 @@ EXPECTED = json.loads((SAMPLES / "expected.json").read_text("utf-8"))
 st.set_page_config(page_title="KYB · NBU 65", layout="wide")
 
 # ---------------------------------------------------------------- sidebar
-lang = st.sidebar.radio("Мова / Language", ["uk", "en"], format_func=lambda x: {"uk": "Українська", "en": "English"}[x],
-                        horizontal=True)
+# The language selector is hidden for now; translations stay in place (set lang = "en" to switch).
+lang = "uk"
+st.sidebar.image(str(ROOT / "ui" / "assets" / "cat.png"), width=130)
 T = lambda k: t(k, lang)  # noqa: E731
 
 # ---------------------------------------------------------------- password gate
