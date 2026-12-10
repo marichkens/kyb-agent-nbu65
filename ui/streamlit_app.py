@@ -35,10 +35,18 @@ st.set_page_config(page_title="KYB · NBU 65", layout="wide")
 # ---------------------------------------------------------------- sidebar
 # The language selector is hidden for now; translations stay in place (set lang = "en" to switch).
 lang = "uk"
-# Cat mascot in the sidebar header, on one line with the collapse arrow (st.logo caps height at 32px, so enlarge it)
+# Cat mascot in the sidebar header, centred (st.logo caps height at 32px, so enlarge it).
+# The sign-out button sticks to the bottom of the sidebar scroll area.
 st.logo(str(ROOT / "ui" / "assets" / "cat.png"), size="large")
-st.markdown("<style>[data-testid='stSidebarLogo'], [data-testid='stHeaderLogo'] {height: 3.6rem; max-width: none;}</style>",
-            unsafe_allow_html=True)
+_sidebar_bg = "rgb(240, 242, 246)" if st.context.theme.type == "light" else "rgb(33, 32, 29)"
+st.markdown("""<style>
+[data-testid='stSidebarLogo'], [data-testid='stHeaderLogo'] {height: 3.6rem; max-width: none;}
+[data-testid='stSidebarHeader'] {height: auto; padding-top: 1.25rem;}
+[data-testid='stHeaderLogo'] {margin-top: 1rem;}
+[data-testid='stSidebarHeader'] > div:first-child {flex: 1; display: flex; justify-content: center; padding-left: 2rem;}
+[data-testid='stLayoutWrapper']:has(> .st-key-logout_box) {position: sticky; bottom: 0; z-index: 2;
+    padding: .75rem 0 1rem; background: SIDEBAR_BG; border-top: 1px solid rgba(128, 128, 128, .2);}
+</style>""".replace("SIDEBAR_BG", _sidebar_bg), unsafe_allow_html=True)
 T = lambda k: t(k, lang)  # noqa: E731
 
 # ---------------------------------------------------------------- password gate
@@ -64,11 +72,6 @@ if _password:
                 time.sleep(1)  # slows down guessing
                 st.error(T("wrong_password"))
         st.stop()
-    if st.sidebar.button(T("logout")):
-        for k in list(st.session_state):
-            del st.session_state[k]
-        st.session_state.update(signed_out=True, cookie_js=clear_cookie_js())
-        st.rerun()
 
 st.sidebar.markdown(f"### {T('app_title')}")
 st.sidebar.caption(T("synthetic"))
@@ -89,6 +92,13 @@ mode = st.sidebar.selectbox(T("extractor"), modes,
 if mode == "llm" and not llm_available():
     st.sidebar.warning("ANTHROPIC_API_KEY не задано" if lang == "uk" else "ANTHROPIC_API_KEY is not set")
 run = st.sidebar.button(T("run"), type="primary", use_container_width=True)
+if _password:
+    with st.sidebar.container(key="logout_box"):
+        if st.button(T("logout"), use_container_width=True):
+            for k in list(st.session_state):
+                del st.session_state[k]
+            st.session_state.update(signed_out=True, cookie_js=clear_cookie_js())
+            st.rerun()
 
 # ---------------------------------------------------------------- run
 if run:
