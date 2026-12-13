@@ -1,0 +1,33 @@
+{
+  "full_name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ЛІНКС ТРЕЙД СОЛЮШНЗ\"",
+  "edrpou": "39871644",
+  "address": "04070, м. Київ, вул. Лугова, буд. 17, офіс 3",
+  "head_name": "ГРИЦЕНКО ДМИТРО ЮРІЙОВИЧ",
+  "ownership": {
+    "links": [
+      {
+        "owner": "ARVELIA HOLDINGS LTD",
+        "kind": "legal",
+        "code": "HE 412873",
+        "country": "CY",
+        "share_pct": 100.0
+      },
+      {
+        "owner": "NIKOLAOU ANDREAS",
+        "kind": "person",
+        "country": "CY",
+        "owned": "HE 412873",
+        "share_pct": 100.0
+      }
+    ],
+    "beneficiaries": [
+      {
+        "name": "NIKOLAOU ANDREAS",
+        "share_pct": 100.0,
+        "citizenship": "CY",
+        "nature": "indirect"
+      }
+    ],
+    "received_on": "2026-12-08"
+  }
+}

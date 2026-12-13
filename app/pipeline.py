@@ -32,10 +32,11 @@ from app.extract import llm_extractor, parser_extractor
 from app.extract.raw import GroundingReport, ground
 from app.extract.schema import CompanyProfile, Questionnaire
 from app.ingest.pdf_text import parse_pdf
-from app.ownership.graph import OwnershipResult, build
+from app.ownership.compare import OwnershipComparison, compare
+from app.ownership.graph import OwnershipResult, build, build_declared, root_name
 from app.rules import engine
 from app.rules.base import Context, RuleResult
-from app.scoring import Verdict, aggregate
+from app.scoring import Verdict, add_edd_notes, aggregate
 from app.validate.edrpou import is_valid
 
 
@@ -67,6 +68,8 @@ class CheckResult(BaseModel):
     profile: CompanyProfile
     grounding: GroundingReport
     ownership: OwnershipResult
+    client_ownership: OwnershipResult | None = None
+    ownership_check: OwnershipComparison | None = None
     sanctions_hits: list[screening.Hit]
     pep_hits: list[screening.Hit]
     rules: list[RuleResult]
@@ -143,16 +146,22 @@ def run_check(pdf_path: str | Path, *, as_of: date | None = None, questionnaire:
     with log.step(6, "ownership") as s:
         own = build(profile, edr)
         s["summary"] = f"{len(own.owners)} natural persons, {own.coverage_pct}% traced, {len(own.unresolved)} unresolved"
+        client_own = own_check = None
+        if questionnaire and questionnaire.ownership:
+            client_own = build_declared(questionnaire.ownership, root_name(profile))
+            own_check = compare(questionnaire.ownership, client_own, own, profile, cfg["thresholds"], as_of)
+            s["summary"] += f"; client structure: {len(own_check.discrepancies)} discrepancies with the register"
     with log.step(7, "rules") as s:
         ctx = Context(profile=profile, as_of=as_of, cfg=cfg, registry=registry, registry_source=edr.name,
                       ownership=own, sanctions_hits=s_hits, pep_hits=p_hits, questionnaire=questionnaire,
                       reference={"countries": reference("countries.yaml"), "kved": reference("kved_high_risk.yaml"),
                                  "mass": reference("mass_registration.yaml")},
-                      is_scan=doc.is_scan)
+                      is_scan=doc.is_scan, client_ownership=client_own, ownership_check=own_check)
         results = engine.run(ctx)
         s["summary"] = " ".join(f"{r.id}:{r.status.value}" for r in results)
     with log.step(8, "scoring") as s:
         verdict = aggregate(results, cfg)
+        add_edd_notes(verdict, own, cfg["thresholds"])
         s["summary"] = f"score {verdict.score}, risk {verdict.risk_level}, decision {verdict.decision}"
     with log.step(9, "report") as s:
         versions = Versions(
@@ -165,5 +174,6 @@ def run_check(pdf_path: str | Path, *, as_of: date | None = None, questionnaire:
         id=uuid.uuid4().hex[:12], created_at=datetime.now(UTC).isoformat(timespec="seconds"), as_of=as_of,
         input=InputInfo(file_name=file_name or pdf_path.name, sha256=sha, pages=doc.pages,
                         is_scan=doc.is_scan, ocr_used=doc.ocr_used),
-        profile=profile, grounding=grounding, ownership=own, sanctions_hits=s_hits, pep_hits=p_hits,
+        profile=profile, grounding=grounding, ownership=own, client_ownership=client_own,
+        ownership_check=own_check, sanctions_hits=s_hits, pep_hits=p_hits,
         rules=results, verdict=verdict, versions=versions, llm_usage=llm_meta, audit=log.steps)

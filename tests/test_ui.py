@@ -28,3 +28,15 @@ def test_ui_shows_shell_note():
     assert not at.exception
     assert any("компанію-оболонку" in w.value for w in at.warning)
     assert at.session_state["result"]["verdict"]["risk_level"] == "high"
+
+
+def test_ui_ownership_tab_compares_client_structure():
+    at = st_testing.AppTest.from_file(APP, default_timeout=60)
+    at.run()
+    at.sidebar.selectbox[0].set_value("02_complex_ownership").run()
+    at.sidebar.checkbox[0].check().run()  # + sample questionnaire
+    at.sidebar.selectbox[1].set_value("parser").run()
+    at.sidebar.button[0].click().run()
+    assert not at.exception
+    assert any("САВЧУК" in str(df.value) for df in at.dataframe)
+    assert len(at.session_state["result"]["ownership_check"]["discrepancies"]) == 1

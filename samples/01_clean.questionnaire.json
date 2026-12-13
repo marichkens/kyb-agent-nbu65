@@ -5,5 +5,24 @@
   "head_name": "МЕЛЬНИК АНДРІЙ ВАСИЛЬОВИЧ",
   "beneficiaries": [
     "КОВАЛЕНКО ОЛЕНА МИКОЛАЇВНА"
-  ]
+  ],
+  "ownership": {
+    "links": [
+      {
+        "owner": "КОВАЛЕНКО ОЛЕНА МИКОЛАЇВНА",
+        "kind": "person",
+        "country": "UA",
+        "share_pct": 100.0
+      }
+    ],
+    "beneficiaries": [
+      {
+        "name": "КОВАЛЕНКО ОЛЕНА МИКОЛАЇВНА",
+        "share_pct": 100.0,
+        "citizenship": "UA",
+        "nature": "direct"
+      }
+    ],
+    "received_on": "2026-12-08"
+  }
 }

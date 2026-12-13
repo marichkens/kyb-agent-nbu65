@@ -269,27 +269,62 @@ with tabs[2]:
 
 # ---------------------------------------------------------------- ownership
 with tabs[3]:
-    own = r["ownership"]
     target = p["short_name"]["value"] or p["full_name"]["value"] or "TARGET"
     declared = {b["name"] for b in p["beneficiaries"]}
+    cmp = r.get("ownership_check")
+    flagged_names = {d["subject"] for d in cmp["discrepancies"]} if cmp else set()
+
     def q(x: str) -> str:
         return x.replace("\\", "\\\\").replace('"', '\\"')
 
-    lines = ['digraph G { rankdir=BT; node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11];',
-             f'"{q(target)}" [fillcolor="#dbe7ff"];']
-    persons = {o["name"]: o["effective_pct"] for o in own["owners"]}
-    for e in own["edges"]:
-        for n in (e["src"], e["dst"]):
-            if n in persons:
-                color = "#d6f5de" if n in declared else "#ffe2b3"
-                lines.append(f'"{q(n)}" [fillcolor="{color}", label="{q(n)}\\n{persons[n]:.2f}%"];')
-        lines.append(f'"{q(e["src"])}" -> "{q(e["dst"])}" [label="{e["pct"]:.0f}%"];')
-    for u in own["unresolved"]:
-        lines.append(f'"{q(u["name"])}" [fillcolor="#f8c9c4", label="{q(u["name"])}\\n({u.get("country") or "?"}) ?"];')
-    lines.append("}")
-    st.graphviz_chart("\n".join(lines))
-    st.caption("🟩 КБВ зазначений у виписці · 🟧 не зазначений · 🟥 нерозкритий власник"
-               if lang == "uk" else "🟩 UBO declared in the extract · 🟧 not declared · 🟥 unresolved owner")
+    def ownership_dot(own: dict, ubo: set[str]) -> str:
+        lines = ['digraph G { rankdir=BT; node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11];',
+                 f'"{q(target)}" [fillcolor="#dbe7ff"];']
+        persons = {o["name"]: o["effective_pct"] for o in own["owners"]}
+        for e in own["edges"]:
+            for n in (e["src"], e["dst"]):
+                if n in persons:
+                    color = "#d6f5de" if n in ubo else "#ffe2b3"
+                    border = ', color="#c62828", penwidth=2' if n in flagged_names else ""
+                    lines.append(f'"{q(n)}" [fillcolor="{color}"{border}, label="{q(n)}\\n{persons[n]:.2f}%"];')
+            lines.append(f'"{q(e["src"])}" -> "{q(e["dst"])}" [label="{e["pct"]:.0f}%"];')
+        for u in own["unresolved"]:
+            lines.append(f'"{q(u["name"])}" [fillcolor="#f8c9c4", label="{q(u["name"])}\\n({u.get("country") or "?"}) ?"];')
+        lines.append("}")
+        return "\n".join(lines)
+
+    legend = ("🟩 КБВ зазначений · 🟧 не зазначений як КБВ · 🟥 нерозкритий власник · червона рамка — розбіжність"
+              if lang == "uk" else "🟩 UBO declared · 🟧 not declared as UBO · 🟥 unresolved owner · red border — discrepancy")
+    if r.get("client_ownership"):
+        g1, g2 = st.columns(2)
+        with g1:
+            st.markdown("**" + ("За ЄДР" if lang == "uk" else "Per the register") + "**")
+            st.graphviz_chart(ownership_dot(r["ownership"], declared))
+        with g2:
+            st.markdown("**" + ("За даними клієнта" if lang == "uk" else "As submitted by the client") + "**")
+            st.graphviz_chart(ownership_dot(r["client_ownership"], set(cmp.get("client_kbv", []))))
+        st.caption(legend)
+        when = cmp["detected_on"]
+        due = f" · {'строк звірки' if lang == 'uk' else 'due'}: {cmp['deadline']}" if cmp.get("deadline") else ""
+        if cmp["discrepancies"]:
+            st.markdown(f"#### {'Розбіжності з ЄДР' if lang == 'uk' else 'Discrepancies with the register'}")
+            st.caption(f"{'виявлено' if lang == 'uk' else 'found'}: {when}{due} · дод. 4 п. 2-1")
+            st.dataframe([{("Суб'єкт" if lang == "uk" else "Subject"): d["subject"],
+                           ("Розбіжність" if lang == "uk" else "Discrepancy"): d[lang]} for d in cmp["discrepancies"]],
+                         use_container_width=True, hide_index=True)
+        else:
+            st.success(("Структура від клієнта збігається з ЄДР" if lang == "uk"
+                        else "The client's structure matches the register") + f" ({when}{due})")
+        if cmp["disclosed_beyond_registry"]:
+            st.info(("Клієнт розкрив власників, яких немає в ЄДР — потрібна верифікація: " if lang == "uk"
+                     else "The client disclosed owners not in the register — verification required: ")
+                    + ", ".join(cmp["disclosed_beyond_registry"]))
+    else:
+        st.graphviz_chart(ownership_dot(r["ownership"], declared))
+        st.caption(legend)
+        st.info("Структуру власності від клієнта не подано (блок `ownership` в анкеті) — звірку з ЄДР не проведено."
+                if lang == "uk" else "No ownership structure from the client (`ownership` in the questionnaire) — "
+                "no check against the register.")
 
 # ---------------------------------------------------------------- audit
 with tabs[4]:

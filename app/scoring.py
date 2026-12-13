@@ -67,3 +67,20 @@ def aggregate(results: list[RuleResult], cfg: dict) -> Verdict:
     return Verdict(score=score, risk_level=level, risk_label=LEVELS[level], decision=decision,
                    decision_label=DECISIONS[decision], counts=counts, documents=docs, notes=notes,
                    manual_review=bool(counts["FAIL"]) or decision == "stop_escalate")
+
+
+def add_edd_notes(verdict: Verdict, ownership, th: dict) -> None:
+    """Enhanced due diligence (Reg. 65, Annex 6 p. 4(1)): with high risk, also identify persons with
+    decisive influence through less than the UBO threshold. The agent lists who holds what; whether
+    they exercise decisive influence is for the officer to establish."""
+    if verdict.risk_level not in ("high", "unacceptable"):
+        return
+    thr, floor = th["kbv_threshold_pct"], th.get("edd_min_share_pct", 0)
+    minor = [o for o in ownership.owners if floor <= o.effective_pct < thr and o.effective_pct > 0]
+    if minor:
+        lst = ", ".join(f"{o.name} {o.effective_pct:.2f}%" for o in minor)
+        verdict.notes.append(Text(
+            uk=f"Високий ризик: з'ясувати, чи мають вирішальний вплив особи з часткою менше {thr}% "
+               f"(дод. 6 п. 4 пп. 1): {lst}.",
+            en=f"High risk: establish whether persons holding less than {thr}% exercise decisive influence "
+               f"(Annex 6 p. 4(1)): {lst}."))

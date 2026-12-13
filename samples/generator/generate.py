@@ -230,6 +230,9 @@ def main() -> None:
     (REFERENCE / "edr_mock.json").write_text(json.dumps(registry, ensure_ascii=False, indent=2), "utf-8")
     (SAMPLES / "expected.json").write_text(json.dumps(expected, ensure_ascii=False, indent=2), "utf-8")
     for cid, q in QUESTIONNAIRES.items():
+        q = json.loads(json.dumps(q))
+        if "ownership" in q:
+            q["ownership"]["received_on"] = (base - timedelta(days=q["ownership"].pop("received_days_ago"))).isoformat()
         (SAMPLES / f"{cid}.questionnaire.json").write_text(json.dumps(q, ensure_ascii=False, indent=2), "utf-8")
     print(f"base date {base}; registry {len(registry)} records")
 

@@ -21,8 +21,10 @@ def check(ctx: Context) -> Finding:
     if flags_uk:
         return Finding(Status.WARN, "; ".join(flags_uk) + ". Посилені заходи належної перевірки.",
                        "; ".join(flags_en) + ". Enhanced due diligence.", evs(*ev),
-                       [doc("Установчі документи і реєстр акціонерів нерезидента (з апостилем/легалізацією)",
-                            "Constitutional documents and shareholder register of the non-resident (apostilled)"),
+                       [doc("Легалізований витяг з торгового (банківського, судового) реєстру країни реєстрації нерезидента "
+                            "та реєстр його учасників (дод. 2 п. 24; дод. 4 п. 3)",
+                            "Legalised extract from the trade (banking, court) register of the non-resident's country and "
+                            "its shareholder register (Annex 2 p. 24; Annex 4 p. 3)"),
                         doc("Пояснення економічного сенсу нерезидентної структури",
                             "Explanation of the business rationale for the non-resident structure")])
     return Finding(Status.PASS, "Нерезидентів у власності немає.", "No non-residents in ownership.")

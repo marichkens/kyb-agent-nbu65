@@ -20,6 +20,7 @@ thresholds:
   recent_change_months: 6           # R13
   kbv_threshold_pct: 25             # R07: "не менше 25 відсотків"
   kbv_share_tolerance_pct: 0.5      # R07: rounding tolerance
+  edd_min_share_pct: 5              # high risk: list owners from this share up to the UBO threshold (Annex 6 p. 4(1))
   sanctions_exact_score: 95         # R09: STOP at or above
   sanctions_partial_score: 82       # R09: WARN at or above
   pep_match_score: 90               # R10

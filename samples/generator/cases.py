@@ -255,7 +255,10 @@ REGISTRY_ONLY: list[dict] = [
     }
 ]
 
-# A questionnaire for case 1 that matches the extract (R16 PASS) — used in the UI demo.
+# Client questionnaires with the ownership structure the client submitted (Reg. 65, Annex 4 p. 2(1)).
+# `received_days_ago` becomes `received_on` relative to the base date.
+# 01: matches the register. 02: the client declares only the two UBOs from the extract and leaves the third
+# holding participant (25%) out of the structure. 03: the client discloses who stands behind the Cypriot holding.
 QUESTIONNAIRES = {
     "01_clean": {
         "full_name": f'{TOV} "СОНЯШНИК АГРОТЕХ"',
@@ -263,5 +266,50 @@ QUESTIONNAIRES = {
         "address": "36011, Полтавська обл., м. Полтава, вул. Квіткова, буд. 45, офіс 12",
         "head_name": "МЕЛЬНИК АНДРІЙ ВАСИЛЬОВИЧ",
         "beneficiaries": ["КОВАЛЕНКО ОЛЕНА МИКОЛАЇВНА"],
-    }
+        "ownership": {
+            "received_days_ago": 1,
+            "links": [{"owner": "КОВАЛЕНКО ОЛЕНА МИКОЛАЇВНА", "kind": "person", "country": "UA", "share_pct": 100.0}],
+            "beneficiaries": [{"name": "КОВАЛЕНКО ОЛЕНА МИКОЛАЇВНА", "share_pct": 100.0, "citizenship": "UA",
+                               "nature": "direct"}],
+        },
+    },
+    "02_complex_ownership": {
+        "full_name": f'{TOV} "ДНІПРО ЛОГІСТИК ГРУП"',
+        "edrpou": make_valid("4305519"),
+        "address": "49000, Дніпропетровська обл., м. Дніпро, просп. Річковий, буд. 101",
+        "head_name": "ЛИСЕНКО ПАВЛО ОЛЕКСАНДРОВИЧ",
+        "beneficiaries": ["БОНДАР СЕРГІЙ ІВАНОВИЧ", "ТКАЧЕНКО МАРІЯ ПЕТРІВНА"],
+        "ownership": {
+            "received_days_ago": 2,
+            "links": [
+                {"owner": f'{TOV} "ДЛГ ХОЛДИНГ"', "kind": "legal", "code": make_valid("4412873"), "country": "UA",
+                 "share_pct": 100.0},
+                {"owner": "БОНДАР СЕРГІЙ ІВАНОВИЧ", "kind": "person", "country": "UA", "owned": make_valid("4412873"),
+                 "share_pct": 40.0},
+                {"owner": "ТКАЧЕНКО МАРІЯ ПЕТРІВНА", "kind": "person", "country": "UA", "owned": make_valid("4412873"),
+                 "share_pct": 35.0},
+            ],
+            "beneficiaries": [
+                {"name": "БОНДАР СЕРГІЙ ІВАНОВИЧ", "share_pct": 40.0, "citizenship": "UA", "nature": "indirect"},
+                {"name": "ТКАЧЕНКО МАРІЯ ПЕТРІВНА", "share_pct": 35.0, "citizenship": "UA", "nature": "indirect"},
+            ],
+        },
+    },
+    "03_nonresident": {
+        "full_name": f'{TOV} "ЛІНКС ТРЕЙД СОЛЮШНЗ"',
+        "edrpou": make_valid("3987164"),
+        "address": "04070, м. Київ, вул. Лугова, буд. 17, офіс 3",
+        "head_name": "ГРИЦЕНКО ДМИТРО ЮРІЙОВИЧ",
+        "ownership": {
+            "received_days_ago": 1,
+            "links": [
+                {"owner": "ARVELIA HOLDINGS LTD", "kind": "legal", "code": "HE 412873", "country": "CY",
+                 "share_pct": 100.0},
+                {"owner": "NIKOLAOU ANDREAS", "kind": "person", "country": "CY", "owned": "HE 412873",
+                 "share_pct": 100.0},
+            ],
+            "beneficiaries": [{"name": "NIKOLAOU ANDREAS", "share_pct": 100.0, "citizenship": "CY",
+                               "nature": "indirect"}],
+        },
+    },
 }

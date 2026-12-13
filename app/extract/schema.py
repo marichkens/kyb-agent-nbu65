@@ -120,6 +120,33 @@ class CompanyProfile(BaseModel):
     tax_registration: Sourced[str] = Sourced()
 
 
+class OwnershipLink(BaseModel):
+    """One edge of the ownership structure the client submitted (Reg. 65, Annex 4 p. 2(1); Annex 22)."""
+
+    owner: str
+    kind: str = Field(default="person", description="person | legal")
+    code: str | None = Field(default=None, description="EDRPOU or foreign registration number")
+    country: str | None = Field(default=None, description="ISO-3166 alpha-2")
+    owned: str | None = Field(default=None, description="empty: the client itself; else the name or code of a legal owner")
+    share_pct: float
+
+
+class DeclaredUbo(BaseModel):
+    name: str
+    share_pct: float | None = None
+    citizenship: str | None = None
+    nature: str | None = Field(default=None, description="direct | indirect | other")
+
+
+class ClientOwnership(BaseModel):
+    """Ownership structure and UBOs as stated by the client, to be checked against the register."""
+
+    received_on: date | None = None  # starts the 5-working-day check (Annex 4 p. 2-1)
+    links: list[OwnershipLink] = []
+    beneficiaries: list[DeclaredUbo] = []
+    kbv_absence_reason: str | None = None
+
+
 class Questionnaire(BaseModel):
     """Optional client questionnaire (анкета) for R16."""
 
@@ -128,3 +155,4 @@ class Questionnaire(BaseModel):
     address: str | None = None
     head_name: str | None = None
     beneficiaries: list[str] = []
+    ownership: ClientOwnership | None = None

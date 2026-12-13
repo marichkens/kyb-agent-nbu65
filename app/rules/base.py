@@ -11,6 +11,7 @@ from pydantic import BaseModel
 
 from app.enrich.screening import Hit
 from app.extract.schema import CompanyProfile, Evidence, Questionnaire
+from app.ownership.compare import OwnershipComparison
 from app.ownership.graph import OwnershipResult
 
 
@@ -70,6 +71,8 @@ class Context:
     questionnaire: Questionnaire | None
     reference: dict  # countries, kved, mass registration
     is_scan: bool = False
+    client_ownership: OwnershipResult | None = None    # graph of the structure the client submitted
+    ownership_check: OwnershipComparison | None = None  # client vs register (Annex 4 p. 2-1)
 
     @property
     def th(self) -> dict:
