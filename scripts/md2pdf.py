@@ -27,6 +27,7 @@ S = {
     "h2": ParagraphStyle("h2", fontName="Body", fontSize=13.5, leading=18, spaceBefore=12, spaceAfter=5, textColor=INK),
     "h3": ParagraphStyle("h3", fontName="Body", fontSize=11.5, leading=15, spaceBefore=8, spaceAfter=3, textColor=INK),
     "p": ParagraphStyle("p", fontName="Body", fontSize=10, leading=14, spaceAfter=5, textColor=INK),
+    "sub": ParagraphStyle("sub", fontName="Body", fontSize=9.5, leading=13, leftIndent=10, spaceAfter=2, textColor=INK),
     "cell": ParagraphStyle("cell", fontName="Body", fontSize=8.5, leading=11, textColor=INK),
     "code": ParagraphStyle("code", fontName="Body", fontSize=8, leading=10, textColor=INK, backColor=colors.HexColor("#f4f5f7")),
 }
@@ -79,12 +80,20 @@ def convert(src: Path, dst: Path) -> None:
             story.append(Paragraph(inline(m[2]), S[f"h{len(m[1])}"]))
         elif re.match(r"^(\d+\.|-)\s+", ln):
             items, numbered = [], ln[0].isdigit()
-            while i < len(lines) and re.match(r"^(\d+\.|-)\s+", lines[i]):
-                items.append(ListItem(Paragraph(inline(re.sub(r"^(\d+\.|-)\s+", "", lines[i])), S["p"]), leftIndent=12))
+            while i < len(lines) and re.match(r"^\s*(\d+\.|-)\s+", lines[i]):
+                nested = lines[i][:1].isspace()
+                text = re.sub(r"^\[[ xX]\]\s+", "", re.sub(r"^\s*(\d+\.|-)\s+", "", lines[i]))
+                if nested and items:
+                    items[-1].append(Paragraph("– " + inline(text), S["sub"]))
+                else:
+                    items.append([Paragraph(inline(text), S["p"])])
                 i += 1
+            items = [ListItem(f, leftIndent=12) for f in items]
             story.append(ListFlowable(items, bulletType="1" if numbered else "bullet", start="1" if numbered else "•",
                                       bulletFontName="Body", bulletFontSize=9, leftIndent=14))
             continue
+        elif ln.strip() == "---":
+            story.append(Spacer(1, 4))
         elif ln.strip():
             story.append(Paragraph(inline(ln), S["p"]))
         i += 1
@@ -93,7 +102,7 @@ def convert(src: Path, dst: Path) -> None:
         canvas.saveState()
         canvas.setFont("Body", 7.5)
         canvas.setFillColor(MUTED)
-        canvas.drawString(18 * mm, 9 * mm, "kyb-agent-nbu65 · MEMO")
+        canvas.drawString(18 * mm, 9 * mm, f"kyb-agent-nbu65 · {src.stem}")
         canvas.drawRightString(A4[0] - 18 * mm, 9 * mm, str(d.page))
         canvas.restoreState()
 
