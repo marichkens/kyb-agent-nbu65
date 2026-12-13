@@ -147,6 +147,17 @@ class ClientOwnership(BaseModel):
     kbv_absence_reason: str | None = None
 
 
+class Representative(BaseModel):
+    """Client representative acting under a power of attorney (Reg. 65, Annex 2 pp. 22–23)."""
+
+    name: str
+    document: str = "довіреність"
+    issued_abroad: bool = False
+    legalized: bool | None = None              # apostille / consular legalization (Annex 2 p. 22)
+    notarized_translation: bool | None = None  # notarized translation into Ukrainian
+    verified_electronically: bool = False      # powers checked via the e-services verification subsystem by QES (p. 23)
+
+
 class Questionnaire(BaseModel):
     """Client questionnaire (анкета): what the client states before business relations.
 
@@ -173,3 +184,4 @@ class Questionnaire(BaseModel):
     max_monthly_turnover_uah: float | None = None  # п. 31-1; дод. 1 п. 5 пп. 4
     annual_revenue_uah: float | None = None      # дод. 1 п. 5-1: фінансова спроможність
     public_procurement: bool | None = None       # дод. 19 розд. I п. 3 пп. 5
+    representative: Representative | None = None  # п. 18; дод. 2 п. 22–23

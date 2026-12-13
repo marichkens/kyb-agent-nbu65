@@ -1,4 +1,4 @@
-"""Eight synthetic EDR extracts of fictional companies.
+"""Nine synthetic EDR extracts of fictional companies.
 
 All names, codes, addresses and people are invented. Dates are offsets in days
 from the generation base date, so the samples can be regenerated at any time
@@ -267,6 +267,42 @@ CASES: list[dict] = [
         "expected": {"decision": "stop_escalate", "risk_level": "unacceptable",
                      "statuses": {"R09": "STOP"}},
     },
+    {
+        "id": "09_pep_collegial",
+        "title": "PEP серед КБВ, колегіальний виконавчий орган",
+        "edrpou": make_valid("4362815"),
+        "full_name": 'ПРИВАТНЕ АКЦІОНЕРНЕ ТОВАРИСТВО "ПОДІЛЬСЬКИЙ КОМБІКОРМОВИЙ ЗАВОД"',
+        "short_name": 'ПрАТ "ПОДІЛЬСЬКИЙ КОМБІКОРМОВИЙ ЗАВОД"',
+        "legal_form": "ПРИВАТНЕ АКЦІОНЕРНЕ ТОВАРИСТВО",
+        "address": "21027, Вінницька обл., м. Вінниця, вул. Промислова, буд. 40",
+        "status": "зареєстровано",
+        "termination": "відсутні",
+        "bankruptcy": "відсутні",
+        "reg_days_ago": 3900,
+        "change_days_ago": 700,
+        "change_note": "зміна складу правління",
+        "extract_days_ago": 2,
+        "kved": [("10.91", "Виробництво готових кормів для тварин, що утримуються на фермах", True)],
+        # Collegial executive body: the extract names only the chair (Annex 2 p. 26 needs the members).
+        "head": ("КОВАЛЬЧУК НАТАЛІЯ СЕРГІЇВНА", "голова правління", 700),
+        "signatories": [("КОВАЛЬЧУК НАТАЛІЯ СЕРГІЇВНА", "голова правління")],
+        "authority_limits": "відсутні",
+        # UBOs: a current PEP (60%) and a former PEP who left office over 12 months ago (40%) — fictional.
+        "founders": [{"name": "ГРИЦАЙ ОЛЕКСАНДРА ВІКТОРІВНА", "kind": "person", "country": "UA",
+                      "share": 60.0, "amount": 3000000.00},
+                     {"name": "РОМАНЮК ІГОР СТЕПАНОВИЧ", "kind": "person", "country": "UA",
+                      "share": 40.0, "amount": 2000000.00}],
+        "capital": 5000000.00,
+        "kbv": [{"name": "ГРИЦАЙ ОЛЕКСАНДРА ВІКТОРІВНА", "citizenship": "Україна",
+                 "influence": "прямий вирішальний вплив", "share": 60.0},
+                {"name": "РОМАНЮК ІГОР СТЕПАНОВИЧ", "citizenship": "Україна",
+                 "influence": "прямий вплив", "share": 40.0}],
+        "kbv_absent_reason": None,
+        "structure_note": "Структура власності: акціонери — фізичні особи ГРИЦАЙ О.В. (60%) і РОМАНЮК І.С. (40%).",
+        "scan": False,
+        "expected": {"decision": "request_docs", "risk_level": "medium",
+                     "statuses": {"R05": "WARN", "R10": "WARN"}},
+    },
 ]
 
 # Entities that only exist in the mock registry (corporate owners).
@@ -382,5 +418,21 @@ QUESTIONNAIRES = {
         "max_monthly_turnover_uah": 15000000,
         "annual_revenue_uah": 2000000,
         "public_procurement": True,
+    },
+    # 09: the client acts through a representative whose power of attorney was issued abroad, not apostilled.
+    "09_pep_collegial": {
+        "full_name": 'ПРИВАТНЕ АКЦІОНЕРНЕ ТОВАРИСТВО "ПОДІЛЬСЬКИЙ КОМБІКОРМОВИЙ ЗАВОД"',
+        "edrpou": make_valid("4362815"),
+        "address": "21027, Вінницька обл., м. Вінниця, вул. Промислова, буд. 40",
+        "head_name": "КОВАЛЬЧУК НАТАЛІЯ СЕРГІЇВНА",
+        "beneficiaries": ["ГРИЦАЙ ОЛЕКСАНДРА ВІКТОРІВНА", "РОМАНЮК ІГОР СТЕПАНОВИЧ"],
+        "activity_description": "Виробництво комбікормів для птахофабрик і свинокомплексів",
+        "employees": 140,
+        "services": ["розрахунковий рахунок", "кредитна лінія"],
+        "sources_of_funds": "Виручка від реалізації продукції",
+        "max_monthly_turnover_uah": 25000000,
+        "annual_revenue_uah": 310000000,
+        "representative": {"name": "ШЕВЧУК ОЛЕГ ІГОРОВИЧ", "document": "довіреність", "issued_abroad": True,
+                           "legalized": False, "notarized_translation": True},
     },
 }

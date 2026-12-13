@@ -15,6 +15,7 @@ from pydantic import BaseModel
 
 from app.extract.schema import CompanyProfile, Evidence, Questionnaire
 from app.rules.base import Text
+from app.rules.r05 import COLLEGIAL
 
 OFFICER = "officer"
 
@@ -70,12 +71,22 @@ def build(profile: CompanyProfile, q: Questionnaire | None, verdict, ownership_c
     add("16", "Інші заходи НПК (актуалізація, ПЗНП, моніторинг)", "Other CDD measures (updates, EDD, monitoring)",
         edd, "check")
     add("17", "Дата внесення останніх змін", "Date of the last change", f"{as_of:%d.%m.%Y}", "check")
+    signers = "; ".join(f"{s.name} ({s.role or 'підписант'}) — ідентифікаційні дані заповнює працівник"
+                        for s in p.signatories)
+    rep = q.representative if q else None
+    if rep:
+        signers = "; ".join(x for x in (signers, f"представник: {rep.name}, {rep.document}"
+                                        + (", видана за кордоном" if rep.issued_abroad else "")) if x)
     add("18", "Особи, що мають право розпоряджатися рахунками; представник клієнта",
-        "Persons entitled to operate the accounts; client representative",
-        "; ".join(f"{s.name} ({s.role or 'підписант'}) — ідентифікаційні дані заповнює працівник" for s in p.signatories),
-        "extract", p.signatories[0].evidence if p.signatories else None)
-    add("19", "Дані про виконавчий орган", "Executive body",
-        f"{p.head.role or 'керівник'}: {p.head.name}" if p.head else None, "extract", p.head.evidence if p.head else None)
+        "Persons entitled to operate the accounts; client representative", signers or None,
+        "extract" if p.signatories else "questionnaire", p.signatories[0].evidence if p.signatories else None)
+    body = None
+    if p.head:
+        collegial = any(m in (p.head.role or "").lower() for m in COLLEGIAL)
+        body = (f"колегіальний; {p.head.role}: {p.head.name}; склад членів — заповнює працівник" if collegial
+                else f"одноосібний — {p.head.role or 'керівник'}: {p.head.name}")
+    add("19", "Дані про виконавчий орган (назва, ПІБ членів)", "Executive body (name, members)",
+        body, "extract", p.head.evidence if p.head else None)
     add("20", "ПІБ керівника", "Name of the director", p.head.name if p.head else None, "extract",
         p.head.evidence if p.head else None)
 
@@ -95,10 +106,15 @@ def build(profile: CompanyProfile, q: Questionnaire | None, verdict, ownership_c
     add("22", "Структура власності (пряме володіння) з частками; дата виявлення розбіжностей",
         "Ownership structure (direct) with shares; date discrepancies were found", struct, "extract",
         p.founders[0].evidence if p.founders else None)
-    pep = ("; ".join(f"можливий збіг: {h.subject} ≈ {h.entry_name} ({h.details})" for h in pep_hits)
-           if pep_hits else "збігів із переліком PEP не виявлено")
+    def _pep(h):
+        pos = h.position or h.details
+        left = f", залишив посаду {h.left_office:%d.%m.%Y}" if h.left_office else ""
+        return f"можливий збіг: {h.subject} ≈ {h.entry_name} ({pos}{left})"
+    pep = ("; ".join(_pep(h) for h in pep_hits) + "; дата виявлення " + f"{as_of:%d.%m.%Y}"
+           + "; дата дозволу керівника банку — заповнює працівник") if pep_hits else \
+        f"збігів із переліком PEP не виявлено ({as_of:%d.%m.%Y})"
     add("23", "Належність до PEP (дата виявлення, дозвіл керівника банку, посада)",
-        "PEP status (date found, senior management approval, position)", f"{pep} ({as_of:%d.%m.%Y})", "check")
+        "PEP status (date found, senior management approval, position)", pep, "check")
     parent = qv("parent_group") or "; ".join(f.name for f in p.founders if f.kind == "legal") or None
     add("24", "Материнська компанія, група, дочірні підприємства", "Parent company, group, subsidiaries", parent,
         "questionnaire" if qv("parent_group") else "extract")

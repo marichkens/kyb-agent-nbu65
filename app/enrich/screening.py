@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from datetime import date
 from pathlib import Path
 
 from pydantic import BaseModel
@@ -22,6 +23,9 @@ class Hit(BaseModel):
     score: float
     full_name_match: bool = False  # subject has at least as many name tokens as the entry
     details: str = ""
+    category: str = ""            # PEP: domestic | foreign | international | family | associate
+    position: str = ""            # PEP: the public function
+    left_office: date | None = None  # PEP: former PEP — date the person left the post
 
 
 def _score(a: str, b: str) -> float:
@@ -55,7 +59,8 @@ class Screener:
                                 entry_id=e["id"], entry_name=e["name"], matched_variant=best[0],
                                 score=round(best[1], 1),
                                 full_name_match=len(name_key(subject).split()) >= len(name_key(e["name"]).split()),
-                                details=e.get("details", "")))
+                                details=e.get("details", ""), category=e.get("category", ""),
+                                position=e.get("position", ""), left_office=e.get("left_office")))
         return sorted(hits, key=lambda h: -h.score)
 
 

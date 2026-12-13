@@ -83,5 +83,16 @@
     "statuses": {
       "R09": "STOP"
     }
+  },
+  "09_pep_collegial": {
+    "title": "PEP серед КБВ, колегіальний виконавчий орган",
+    "file": "09_pep_collegial.pdf",
+    "as_of": "2026-12-09",
+    "decision": "request_docs",
+    "risk_level": "medium",
+    "statuses": {
+      "R05": "WARN",
+      "R10": "WARN"
+    }
   }
 }

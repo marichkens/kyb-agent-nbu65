@@ -142,7 +142,10 @@ def run_check(pdf_path: str | Path, *, as_of: date | None = None, questionnaire:
         th = cfg["thresholds"]
         subjects = _screen_subjects(profile)
         s_hits = [h for n, r in subjects for h in sanc.screen(n, r, th["sanctions_partial_score"])]
-        p_hits = [h for n, r in subjects if r in ("head", "kbv") for h in pep.screen(n, r, th["pep_match_score"])]
+        # PEP: the head and every UBO, even if the UBO is also a founder (the sanctions list dedupes by name).
+        pep_subjects = list(dict.fromkeys(([(profile.head.name, "head")] if profile.head else [])
+                                          + [(b.name, "kbv") for b in profile.beneficiaries]))
+        p_hits = [h for n, r in pep_subjects for h in pep.screen(n, r, th["pep_match_score"])]
         s["summary"] = (f"register {'found' if registry else 'NOT found'}; {len(subjects)} names screened; "
                         f"{len(s_hits)} sanctions / {len(p_hits)} PEP hits")
     with log.step(6, "ownership") as s:

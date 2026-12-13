@@ -19,9 +19,12 @@ def test_clean_profile_passes_everything():
 
 
 def test_r01_stale_and_future():
-    assert r01.check(ctx(profile(extract_datetime=sv(datetime(2026, 10, 1))))).status == Status.WARN
+    # Without the register a stale or undated extract needs a fresh one; with it, it is information (R02 is primary).
+    assert r01.check(ctx(profile(extract_datetime=sv(datetime(2026, 10, 1))), registry=None)).status == Status.WARN
+    f = r01.check(ctx(profile(extract_datetime=sv(datetime(2026, 10, 1)))))
+    assert f.status == Status.PASS and "звірено з ЄДР" in f.uk and not f.documents
     assert r01.check(ctx(profile(extract_datetime=sv(datetime(2027, 1, 1))))).status == Status.FAIL
-    assert r01.check(ctx(profile(extract_datetime=Sourced()))).status == Status.WARN
+    assert r01.check(ctx(profile(extract_datetime=Sourced()), registry=None)).status == Status.WARN
 
 
 def test_r02_not_found_and_mismatch():

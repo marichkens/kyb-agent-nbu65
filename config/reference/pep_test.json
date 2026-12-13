@@ -1,10 +1,46 @@
 {
-  "version": "test-2026-12-01",
-  "note": "SYNTHETIC test PEP list. All entries are fictional.",
+  "version": "test-2026-12-13",
+  "note": "SYNTHETIC test PEP list. All entries are fictional. category: domestic | foreign | international | family | associate; left_office: date the person left the post (former PEP), if any.",
   "entries": [
-    {"id": "PEP-T-0007", "name": "Hrytsai Oleksandra Viktorivna", "aliases": ["Грицай Олександра Вікторівна"],
-     "details": "fictional: deputy head of a regional administration (domestic PEP)"},
-    {"id": "PEP-T-0019", "name": "Romaniuk Ihor Stepanovych", "aliases": [],
-     "details": "fictional: member of a state-owned company supervisory board"}
+    {
+      "id": "PEP-T-0007",
+      "name": "Hrytsai Oleksandra Viktorivna",
+      "aliases": [
+        "Грицай Олександра Вікторівна"
+      ],
+      "details": "fictional: deputy head of a regional administration (domestic PEP)",
+      "category": "domestic",
+      "position": "заступник голови обласної державної адміністрації",
+      "left_office": null
+    },
+    {
+      "id": "PEP-T-0019",
+      "name": "Romaniuk Ihor Stepanovych",
+      "aliases": [],
+      "details": "fictional: member of a state-owned company supervisory board",
+      "category": "domestic",
+      "position": "член наглядової ради державної компанії",
+      "left_office": "2025-03-31"
+    },
+    {
+      "id": "PEP-T-0031",
+      "name": "Vasylenko Taras Petrovych",
+      "aliases": [
+        "Василенко Тарас Петрович"
+      ],
+      "details": "fictional: former deputy minister",
+      "category": "domestic",
+      "position": "заступник міністра",
+      "left_office": "2026-08-15"
+    },
+    {
+      "id": "PEP-T-0044",
+      "name": "Lindqvist Erik",
+      "aliases": [],
+      "details": "fictional: foreign member of parliament",
+      "category": "foreign",
+      "position": "член парламенту іноземної держави",
+      "left_office": null
+    }
   ]
 }
