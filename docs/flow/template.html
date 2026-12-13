@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KYB-агент: як працює перевірка (Положення №65, ред. 10.10.2026)</title>
+<style>
+:root{--bg:#fbfaf7;--card:#fff;--ink:#1d1d1b;--mut:#62615c;--faint:#8b8a84;--line:#e4e2da;--line2:#cfccc2;
+--pu:#534AB7;--pu-bg:#EEEDFE;--pu-ink:#3C3489;--te:#0F6E56;--te-bg:#E1F5EE;--te-ink:#085041;--co:#993C1D;--co-bg:#FAECE7;--co-ink:#712B13;
+--gr-bg:#F1EFE8;--gr-ink:#444441;--ok:#3B6D11;--ok-bg:#EAF3DE;--warn:#854F0B;--warn-bg:#FAEEDA;--fail:#A32D2D;--fail-bg:#FCEBEB;--stop:#26215C;--stop-bg:#CECBF6;--hl:#EF9F27}
+@media (prefers-color-scheme:dark){:root{--bg:#1b1b1a;--card:#242422;--ink:#ecebe6;--mut:#b3b1a9;--faint:#8b8a84;--line:#383835;--line2:#4a4945;
+--pu:#AFA9EC;--pu-bg:#2e2a63;--pu-ink:#CECBF6;--te:#5DCAA5;--te-bg:#0b3a30;--te-ink:#9FE1CB;--co:#F0997B;--co-bg:#4A1B0C;--co-ink:#F5C4B3;
+--gr-bg:#33332f;--gr-ink:#D3D1C7;--ok:#97C459;--ok-bg:#1f3309;--warn:#EF9F27;--warn-bg:#3d2804;--fail:#F09595;--fail-bg:#4a1414;--stop:#EEEDFE;--stop-bg:#3C3489}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+header,main{max-width:1200px;margin:0 auto;padding:0 24px}
+header{padding-top:32px}
+h1{font-size:26px;font-weight:500;margin:0 0 6px}
+h2{font-size:20px;font-weight:500;margin:0 0 4px}
+h3{font-size:16px;font-weight:500;margin:0 0 8px}
+p{margin:0 0 10px}
+.mut{color:var(--mut)}.small{font-size:13px}
+section{margin:28px 0 40px;scroll-margin-top:110px}
+.rule{scroll-margin-top:120px}
+.lead{max-width:860px;color:var(--mut)}
+.bar{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0;margin-top:18px}
+.bar .in{max-width:1200px;margin:0 auto;padding:0 24px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pill{border:1px solid var(--line2);background:var(--card);color:var(--ink);border-radius:999px;padding:4px 11px;font-size:13px;cursor:pointer;font-family:inherit}
+.pill:hover{border-color:var(--mut)}
+.pill.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:1px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:start}
+@media (max-width:900px){.grid2{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.panel{position:sticky;top:70px;max-height:calc(100vh - 90px);overflow:auto}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:4px 12px;font-size:14px;margin:8px 0}
+.kv dt{color:var(--mut)}.kv dd{margin:0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;background:var(--gr-bg);color:var(--gr-ink);padding:1px 5px;border-radius:4px}
+ul.tight{margin:6px 0 10px;padding-left:18px}ul.tight li{margin:3px 0}
+.chip{display:inline-block;padding:1px 8px;margin:0 4px 4px 0;border-radius:6px;font-size:12px;line-height:1.6;cursor:default;white-space:nowrap}
+.s-pdf{background:var(--pu-bg);color:var(--pu-ink)}.s-edr,.s-sanc,.s-pep{background:var(--te-bg);color:var(--te-ink)}
+.s-q{background:var(--co-bg);color:var(--co-ink)}.s-ref{background:var(--gr-bg);color:var(--gr-ink)}
+.st{display:inline-block;font-size:11.5px;font-weight:600;letter-spacing:.02em;padding:1px 7px;border-radius:5px}
+.st-PASS{background:var(--ok-bg);color:var(--ok)}.st-WARN{background:var(--warn-bg);color:var(--warn)}.st-FAIL{background:var(--fail-bg);color:var(--fail)}
+.st-STOP{background:var(--stop-bg);color:var(--stop)}.st-NA{background:var(--gr-bg);color:var(--gr-ink)}
+.term{border-bottom:1px dotted var(--faint);cursor:help}
+#tip{position:fixed;z-index:100;max-width:340px;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.45;padding:8px 10px;border-radius:8px;pointer-events:none;opacity:0;transition:opacity .12s}
+#tip.on{opacity:1}#tip b{font-weight:600}
+svg text{font-family:inherit}
+.node{cursor:pointer}.node rect{transition:stroke-width .12s,opacity .15s}
+.node:hover rect{stroke-width:2}
+.node.sel rect{stroke-width:2.5;stroke:var(--hl)}
+.node.dim{opacity:.32}
+.flt{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.flt .lbl{font-size:13px;color:var(--mut);margin-right:4px}
+.group{margin:18px 0 8px;font-size:13px;color:var(--mut);text-transform:none;display:flex;gap:8px;align-items:baseline}
+.rules{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px}
+.rule{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;transition:border-color .12s,opacity .15s,box-shadow .12s}
+.rule:hover{border-color:var(--line2)}
+.rule.hl{border-color:var(--hl);box-shadow:0 0 0 1px var(--hl)}
+.rule.dim{opacity:.35}
+.rule.hide{display:none}
+.rule .top{display:flex;gap:8px;align-items:baseline}
+.rule .id{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;color:var(--mut)}
+.rule .t{font-weight:500;flex:1}
+.rule .w{font-size:12px;color:var(--faint)}
+.rule .src{margin-top:6px}
+.rule .msg{margin-top:6px;font-size:13px;color:var(--mut);border-left:2px solid var(--line2);padding-left:8px}
+.rule .more{display:none;margin-top:10px;border-top:1px solid var(--line);padding-top:10px;font-size:13.5px}
+.rule.open .more{display:block}
+.rule .more h4{font-size:12.5px;font-weight:600;color:var(--mut);margin:8px 0 3px}
+.th-t{width:100%;border-collapse:collapse;font-size:12.5px}.th-t td{padding:2px 0;border-bottom:1px dashed var(--line)}.th-t td:last-child{text-align:right;font-family:ui-monospace,Menlo,monospace}
+.flow{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}
+.fstep{flex:1 1 150px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;position:relative}
+.fstep .n{font-size:12px;color:var(--faint)}.fstep .h{font-weight:500;margin:2px 0 4px}.fstep .v{font-size:13px;color:var(--mut)}
+.fstep .val{margin-top:6px;font-size:13px;font-weight:500;color:var(--pu)}
+.arrowr{align-self:center;color:var(--faint);font-size:18px}
+@media (max-width:900px){.arrowr{display:none}}
+.verdict{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:10px 0 14px}
+@media (max-width:700px){.verdict{grid-template-columns:repeat(2,1fr)}}
+.vbox{background:var(--gr-bg);border-radius:10px;padding:10px 12px}.vbox .k{font-size:12px;color:var(--mut)}.vbox .v{font-weight:500;font-size:15px}
+.note{background:var(--warn-bg);color:var(--warn);border-radius:8px;padding:8px 10px;margin:6px 0;font-size:13.5px}
+.stopbox{background:var(--stop-bg);color:var(--stop);border-radius:8px;padding:8px 10px;margin:6px 0;font-size:13.5px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:10px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:14px;height:14px;border-radius:4px;display:inline-block}
+.hint{font-size:12.5px;color:var(--faint)}
+footer{max-width:1200px;margin:0 auto;padding:20px 24px 40px;color:var(--faint);font-size:12.5px;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Як KYB-агент перевіряє юридичну особу</h1>
+  <p class="lead">Інтерактивна схема після узгодження з Положенням №65 (редакція від 10.10.2026). Наведіть курсор на блок чи термін із пунктиром — з'явиться підказка. Клік на блок конвеєра показує деталі праворуч, клік на джерело даних підсвічує правила, що його використовують. Оберіть приклад угорі, щоб побачити, як агент відпрацював конкретну компанію.</p>
+  <div class="legend">
+    <span><i class="sw" style="background:var(--pu-bg);border:1px solid var(--pu)"></i>крок конвеєра / виписка</span>
+    <span><i class="sw" style="background:var(--te-bg);border:1px solid var(--te)"></i>реєстр і списки</span>
+    <span><i class="sw" style="background:var(--co-bg);border:1px solid var(--co)"></i>анкета клієнта</span>
+    <span><i class="sw" style="background:var(--gr-bg);border:1px solid var(--line2)"></i>конфіг, довідники, результати</span>
+  </div>
+</header>
+
+<div class="bar"><div class="in" id="casebar"><span class="mut small" style="margin-right:4px">Приклад:</span></div></div>
+
+<main>
+<section id="s-pipeline">
+  <h2>1. Конвеєр перевірки</h2>
+  <p class="mut small">Дев'ять кроків від PDF до звіту. LLM працює лише на кроці 3; усе далі — детерміновані правила над фактами, прив'язаними до сторінки й рядка виписки.</p>
+  <div class="grid2" style="margin-top:14px">
+    <div class="card" style="padding:10px"><svg id="pipe" viewBox="0 0 640 840" width="100%" role="img" aria-label="Схема конвеєра"></svg></div>
+    <div class="card panel" id="detail"></div>
+  </div>
+</section>
+
+<section id="s-rules">
+  <h2>2. Правила R01–R18: що, як і з яких даних</h2>
+  <p class="mut small">Клік на картку розкриває деталі: як саме перевіряється, пороги з конфігу, підстава і можливі результати. Наведіть на джерело, щоб побачити, звідки дані.</p>
+  <div class="flt" id="srcflt"><span class="lbl">Джерело:</span></div>
+  <div class="flt" id="stflt" style="display:none"><span class="lbl">Статус у прикладі:</span></div>
+  <div id="rules"></div>
+</section>
+
+<section id="s-score">
+  <h2>3. Від результатів правил до висновку</h2>
+  <p class="mut small">Крок 8. Числа нижче — з <code>config/rules.yaml</code>; якщо обрано приклад, видно його значення.</p>
+  <div class="flow" id="flow" style="margin-top:12px"></div>
+  <div class="card" id="verdict" style="margin-top:16px"></div>
+</section>
+</main>
+<footer>Синтетичні дані вигаданих компаній. Попередній висновок агента; рішення ухвалює працівник банку. Дані прикладів — знімок результатів конвеєра (парсер, дата перевірки 09.12.2026); оновити: <code>make flow-page</code>.</footer>
+<div id="tip"></div>
+
+<script id="data" type="application/json">__DATA__</script>
+<script>
+const D = JSON.parse(document.getElementById('data').textContent);
+const TH = D.th;
+const $ = (s, el=document) => el.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let CASE = null, SRC = null, ST = null;
+
+/* ---------- glossary ---------- */
+const TERMS = {
+ 'КБВ':'Кінцевий бенефіціарний власник: фізична особа, що прямо чи опосередковано володіє ≥25% або має вирішальний вплив.',
+ 'PEP':'Політично значуща особа (національна, іноземна, міжнародної організації), член її сім\'ї або пов\'язана особа (дод. 9).',
+ 'СУО':'Спеціально уповноважений орган — Держфінмоніторинг. Агент нічого не надсилає, лише нагадує строк.',
+ 'ЄДР':'Єдиний державний реєстр юридичних осіб, ФОП та громадських формувань. У демо — mock-реєстр config/reference/edr_mock.json.',
+ 'ТОТ':'Тимчасово окупована територія.',
+ 'КЕП':'Кваліфікований електронний підпис.',
+ 'СЕІ':'Система електронної ідентифікації; підсистема верифікації дозволяє перевірити повноваження за КЕП (дод. 2 п. 23).',
+ 'FATF':'Група з розробки фінансових заходів; «чорний» і «сірий» списки юрисдикцій.',
+ 'підлога ризику':'Мінімальний рівень ризику, який задає правило. Бали можуть його підняти, але не опустити.',
+ 'grounding':'Кожен факт має цитату з документа; цитату шукають у тексті виписки. Не знайдено — факт відкидається.',
+ 'дод. 19':'Додаток 19 до Положення №65: критерії ризику (розд. I — клієнт, II — країна, III — продукти).',
+ 'дод. 23':'Додаток 23: перелік відомостей анкети клієнта-юрособи (35 пунктів).',
+ 'STOP':'Статус, що блокує встановлення відносин: ескалація до фінмоніторингу, ризик неприйнятно високий.'
+};
+const term = (t, label) => `<span class="term" data-tip="${esc('<b>'+t+'</b><br>'+TERMS[t])}">${esc(label||t)}</span>`;
+
+/* ---------- sources ---------- */
+const SOURCES = {
+ pdf:{label:'виписка', cls:'s-pdf', tip:'Факти з PDF-виписки ЄДР: кожен із цитатою (сторінка/рядок).'},
+ edr:{label:'реєстр ЄДР', cls:'s-edr', tip:'Запис реєстру на дату перевірки; для юросіб-засновників — їхні власники (ланцюг).'},
+ sanc:{label:'санкції / терористи', cls:'s-sanc', tip:'Знімки списків: перелік осіб, пов\'язаних з терористичною діяльністю, РНБО, ЄС, OFAC, UK. Тип списку — sanctions_list_kinds.'},
+ pep:{label:'перелік PEP', cls:'s-pep', tip:'Знімок переліку PEP: категорія, посада, дата звільнення з посади.'},
+ q:{label:'анкета клієнта', cls:'s-q', tip:'Опційний вхід: ідентифікаційні дані, структура власності, мета відносин, обсяги, представник.'},
+ ref:{label:'довідники YAML', cls:'s-ref', tip:'config/reference: країни і списки юрисдикцій, категорії КВЕД дод. 19, адреси масової реєстрації.'}
+};
+const chip = k => `<span class="chip ${SOURCES[k].cls}" data-tip="${esc('<b>'+SOURCES[k].label+'</b><br>'+SOURCES[k].tip)}">${SOURCES[k].label}</span>`;
+
+/* ---------- pipeline ---------- */
+const STEPS = [
+ {id:'in', kind:'src', x:20,y:20,w:360,h:56, t:'Вхід: виписка з ЄДР (PDF)', s:'текстовий PDF або скан', src:'pdf',
+  tip:'Одна виписка на перевірку. Анкета клієнта — окремий опційний вхід.',
+  d:{what:'PDF-виписка з ЄДР: найменування, код, стан, адреса, КВЕД, керівник, підписанти, засновники з частками, КБВ, історія змін.', code:'samples/*.pdf'}},
+ {id:'s1', x:20,y:96,w:360,h:56, t:'1–2. Розбір PDF і якість', s:'рядки, сторінки, ознака скану',
+  tip:'Текстовий шар → рядки з номерами сторінки й рядка. Немає тексту — OCR і позначка «скан».',
+  d:{what:'Витягує текст по рядках із координатами. Для скану вмикає OCR і ставить позначку is_scan — далі це знижує довіру (приклад 06: помилка OCR у коді).', inp:'PDF', out:'документ із пронумерованими рядками', code:'app/ingest/pdf_text.py'}},
+ {id:'s3', x:20,y:172,w:360,h:56, t:'3. Екстракція фактів', s:'парсер або LLM (extract_v2)',
+  tip:'Єдиний крок, де може працювати LLM. Кожен факт повертається з дослівною цитатою.',
+  d:{what:'Два взаємозамінні екстрактори: детермінований парсер структури виписки або Claude з промптом extract_v2. Нове у v2: дата народження й адреса керівника, історія змін (для критеріїв оболонки).', inp:'рядки документа', out:'RawExtraction: значення + цитата для кожного поля', code:'app/extract/parser_extractor.py, llm_extractor.py, prompts/extract_v2.md'}},
+ {id:'s4', x:20,y:248,w:360,h:56, t:'4. Прив\'язка до джерела', s:'факт без цитати відкидається',
+  tip:'Grounding: цитату шукають у тексті виписки. Не знайдено — факт не потрапляє в профіль.',
+  d:{what:'Перевіряє, що кожна цитата справді є в документі, і нормалізує значення (дати, ПІБ, код з контрольною сумою). Відкинуті факти видно у звіті як «неприв\'язані».', inp:'RawExtraction', out:'CompanyProfile: факти з evidence (сторінка/рядок)', code:'app/extract/raw.py'}, glos:'grounding'},
+ {id:'s5', x:20,y:324,w:360,h:56, t:'5. Збагачення', s:'реєстр, санкції, терористи, PEP',
+  tip:'Запит до ЄДР за кодом; нечіткий скринінг імен із транслітерацією.',
+  d:{what:'Запис ЄДР на дату перевірки. Санкції і перелік терористів — усі імена: компанія, керівник, засновники, КБВ, підписанти. PEP — керівник і всі КБВ (виправлено: КБВ-засновник теж). Нечіткий збіг rapidfuzz + транслітерація UA↔EN.', inp:'профіль', out:'запис реєстру, збіги зі списками', code:'app/enrich/edr_client.py, screening.py'}},
+ {id:'s6', x:20,y:400,w:360,h:56, t:'6. Структура власності', s:'граф ЄДР, граф клієнта, розбіжності',
+  tip:'Ефективні частки по ланцюгу; порівняння зі структурою, яку подав клієнт (дод. 4 п. 2-1).',
+  d:{what:'Будує граф власності з виписки, добудовує ланцюг юросіб-засновників із реєстру, рахує ефективні частки (добуток часток). Якщо в анкеті є структура — будує другий граф і порівнює: засновники, КБВ, частки ≥25%. Розбіжність → дата виявлення і строк +5 робочих днів.', inp:'профіль, ЄДР, анкета', out:'OwnershipResult, OwnershipComparison', code:'app/ownership/graph.py, compare.py'}},
+ {id:'s7', x:20,y:476,w:360,h:56, t:'7. Правила R01–R18', s:'детерміновано, без LLM',
+  tip:'Кожне правило повертає статус, повідомлення, докази, документи до запиту, критерії ризику.',
+  d:{what:'Рушій запускає 18 правил у фіксованому порядку. Правило повертає Finding: статус PASS / WARN / FAIL / STOP / N/A, текст uk/en, докази, документи до запиту, підлогу ризику, примітки, критерії ризику, STOP-дії.', inp:'Context: профіль, реєстр, збіги, граф, анкета, довідники', out:'список RuleResult', code:'app/rules/engine.py, r01.py … r18.py'}},
+ {id:'s8', x:20,y:552,w:360,h:56, t:'8. Скоринг і висновок', s:'бали, підлога ризику, STOP',
+  tip:'Бали × вага → рівень; підлога може лише підняти; STOP → неприйнятно високий.',
+  d:{what:'Сумує бали, визначає рівень ризику, застосовує підлогу ризику, збирає документи (крім STOP), примітки, критерії, STOP-дії з датами для СУО, дату наступної актуалізації.', inp:'RuleResult', out:'Verdict', code:'app/scoring.py'}, glos:'підлога ризику'},
+ {id:'s9', x:20,y:628,w:360,h:56, t:'9. Звіт', s:'UI, HTML, PDF, API; аудит',
+  tip:'Усе, що бачить працівник, плюс журнал кроків і версії (правила, промпт, списки).',
+  d:{what:'Streamlit UI (7 вкладок), HTML і PDF звіти, REST API. Журнал аудиту: тривалість кожного кроку, sha256 входу, версії ruleset, промпту, реєстру, списків і довідників.', inp:'усе вище', out:'звіт, анкета, журнал', code:'app/report/render.py, ui/streamlit_app.py, app/api.py'}},
+ {id:'off', kind:'end', x:20,y:704,w:360,h:56, t:'Рішення працівника банку', s:'агент лише пропонує',
+  tip:'Працівник погоджує, ескалює або встановлює неприйнятно високий ризик без STOP.',
+  d:{what:'Працівник ухвалює рішення: продовжити, запитати документи, ескалювати, відмовити. Неприйнятно високий ризик без STOP встановлює лише він (ADR-0009). Рішення записується через API разом з іменем працівника.', code:'POST /checks/{id}/decision'}},
+ {id:'edr', kind:'src', x:440,y:290,w:180,h:34, t:'Реєстр ЄДР', src:'edr', to:'s5', tip:SOURCES.edr.tip},
+ {id:'sanc', kind:'src', x:440,y:330,w:180,h:34, t:'Санкції і терористи', src:'sanc', to:'s5', tip:SOURCES.sanc.tip},
+ {id:'pep', kind:'src', x:440,y:370,w:180,h:34, t:'Перелік PEP', src:'pep', to:'s5', tip:SOURCES.pep.tip},
+ {id:'q', kind:'src', x:440,y:414,w:180,h:56, t:'Анкета клієнта', s:'опційна', src:'q', to:'s6', tip:SOURCES.q.tip},
+ {id:'ref', kind:'src', x:440,y:480,w:180,h:56, t:'Конфіг і довідники', s:'rules.yaml, reference/', src:'ref', to:'s7', tip:'Пороги, ваги, підстави, STOP-дії — config/rules.yaml; країни, КВЕД, масові адреси — config/reference.'},
+ {id:'stop', kind:'out', x:440,y:552,w:180,h:56, t:'STOP-дії', s:'процедура, строк СУО', from:'s8', tip:'Для кожного STOP: що зробити, підстава (задає фінмоніторинг), строк повідомлення СУО.',
+  d:{what:'Тип випадку визначає процедуру: перелік терористів — негайне замороження без попереднього повідомлення клієнта (дод. 14); РНБО; іноземні списки; держава-агресор; припинення. Підставу відмови за ст. 15 Закону (law_ref) задає фінмоніторинг у конфігу — агент її не формулює.', code:'config/rules.yaml → stop_actions'}},
+ {id:'anketa', kind:'out', x:440,y:628,w:180,h:56, t:'Чернетка анкети', s:'дод. 23, 35 пунктів', from:'s9', tip:'Кожен пункт із джерелом: виписка, анкета клієнта, перевірка або «заповнює працівник».',
+  d:{what:'35 пунктів дод. 23 (1–34 і 31-1). Джерело кожного: виписка (з номером сторінки/рядка), анкета клієнта, ця перевірка або «заповнює працівник». До анкети вносяться лише дані, підтверджені документами (дод. 1 п. 22).', code:'app/report/anketa.py'}}
+];
+const SRC_RULES = {pdf:['R01','R02','R03','R04','R05','R06','R07','R08','R09','R10','R11','R12','R13','R14','R15','R16','R17'],
+ edr:['R01','R02','R07'], sanc:['R09'], pep:['R10'], q:['R07','R08','R12','R14','R15','R16','R18'], ref:['R08','R09','R11','R12','R14']};
+const STEP_RULES = {s5:['R02','R09','R10'], s6:['R07','R08','R17'], s4:['R04','R05']};
+
+function fillFor(st){
+  if(st.kind==='src' && st.src==='q') return ['var(--co-bg)','var(--co)','var(--co-ink)'];
+  if(st.kind==='src' && st.src!=='pdf' && st.src!=='ref') return ['var(--te-bg)','var(--te)','var(--te-ink)'];
+  if(st.kind==='end'||st.kind==='out'||st.src==='ref') return ['var(--gr-bg)','var(--line2)','var(--gr-ink)'];
+  return ['var(--pu-bg)','var(--pu)','var(--pu-ink)'];
+}
+function drawPipe(){
+  const svg = $('#pipe'); let h = `<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round"/></marker></defs>`;
+  const L = (x1,y1,x2,y2,c='var(--faint)') => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="1" marker-end="url(#ar)"/>`;
+  const main = STEPS.filter(s=>s.x===20);
+  for(let i=0;i<main.length-1;i++) h += L(200, main[i].y+main[i].h, 200, main[i+1].y-2);
+  h += `<rect x="428" y="270" width="204" height="142" rx="12" fill="none" stroke="var(--line2)" stroke-dasharray="4 4"/>`;
+  h += `<text x="530" y="284" text-anchor="middle" font-size="11.5" fill="var(--faint)">зовнішні джерела</text>`;
+  h += L(428, 352, 382, 352, 'var(--te)');
+  h += L(440, 440, 382, 440, 'var(--co)');
+  h += L(440, 504, 382, 504);
+  h += L(380, 580, 438, 580); h += L(380, 656, 438, 656);
+  for(const s of STEPS){
+    const [f,st,ink] = fillFor(s), cx = s.x+s.w/2;
+    h += `<g class="node" data-id="${s.id}" data-tip="${esc('<b>'+s.t+'</b><br>'+s.tip)}">`;
+    h += `<rect x="${s.x}" y="${s.y}" width="${s.w}" height="${s.h}" rx="${s.h<40?6:9}" fill="${f}" stroke="${st}" stroke-width="0.8"/>`;
+    if(s.s){ h += `<text x="${cx}" y="${s.y+s.h/2-8}" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="500" fill="${ink}">${esc(s.t)}</text>`;
+             h += `<text x="${cx}" y="${s.y+s.h/2+11}" text-anchor="middle" dominant-baseline="central" font-size="12" fill="${ink}" opacity=".8">${esc(s.s)}</text>`; }
+    else h += `<text x="${cx}" y="${s.y+s.h/2}" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="500" fill="${ink}">${esc(s.t)}</text>`;
+    h += `<text class="badge" data-for="${s.id}" x="${s.x+s.w-10}" y="${s.y+13}" text-anchor="end" font-size="11" fill="var(--faint)"></text>`;
+    h += `</g>`;
+  }
+  h += `<text x="20" y="790" font-size="12" fill="var(--faint)">Клік на крок — деталі праворуч. Клік на джерело — підсвітка правил нижче.</text>`;
+  svg.innerHTML = h;
+  svg.querySelectorAll('.node').forEach(g => g.addEventListener('click', () => selectNode(g.dataset.id)));
+}
+
+function rulesUsing(id){
+  const s = STEPS.find(x=>x.id===id);
+  if(s.src && SRC_RULES[s.src]) return SRC_RULES[s.src];
+  return STEP_RULES[id] || [];
+}
+function selectNode(id){
+  document.querySelectorAll('#pipe .node').forEach(g => g.classList.toggle('sel', g.dataset.id===id));
+  const s = STEPS.find(x=>x.id===id);
+  const rs = rulesUsing(id);
+  let h = `<h3>${esc(s.t)}</h3>`;
+  if(s.d){ h += `<p>${esc(s.d.what)}</p><dl class="kv">`;
+    if(s.d.inp) h += `<dt>Вхід</dt><dd>${esc(s.d.inp)}</dd>`;
+    if(s.d.out) h += `<dt>Вихід</dt><dd>${esc(s.d.out)}</dd>`;
+    if(s.d.code) h += `<dt>Код</dt><dd><code>${esc(s.d.code)}</code></dd>`;
+    h += `</dl>`; }
+  else h += `<p>${esc(s.tip)}</p>`;
+  if(s.glos) h += `<p class="small">Термін: ${term(s.glos)}</p>`;
+  if(rs.length){
+    h += `<h3 style="margin-top:14px">Правила, що використовують ${s.src?'це джерело':'результат кроку'}</h3><p>${rs.map(r=>`<a href="#${r}" class="pill" data-jump="${r}" style="text-decoration:none;display:inline-block;margin:0 4px 6px 0">${r} ${esc(D.rules[r].title)}</a>`).join('')}</p>`;
+    if(s.src) h += `<button class="pill" id="flt-src" data-src="${s.src}">Показати лише ці правила ↓</button>`;
+  }
+  h += caseStepInfo(id);
+  $('#detail').innerHTML = h;
+  document.querySelectorAll('.rule').forEach(c => c.classList.toggle('hl', rs.includes(c.dataset.id)));
+  const b = $('#flt-src'); if(b) b.onclick = () => { setSrc(b.dataset.src); $('#s-rules').scrollIntoView({behavior:'smooth'}); };
+  $('#detail').querySelectorAll('[data-jump]').forEach(a => a.onclick = e => { e.preventDefault(); openRule(a.dataset.jump); });
+}
+function caseStepInfo(id){
+  if(!CASE) return `<p class="hint" style="margin-top:14px">Оберіть приклад угорі, щоб побачити, що цей крок дав для конкретної компанії.</p>`;
+  const c = CASE, rr = c.rules, by = s => Object.entries(rr).filter(([k,v])=>v.s===s).map(([k])=>k);
+  let x = `<div style="margin-top:14px;border-top:1px solid var(--line);padding-top:10px"><h3>У прикладі «${esc(c.title)}»</h3>`;
+  if(id==='s5'){ x += `<p class="small">R02 (реєстр): <span class="st st-${st(rr.R02.s)}">${rr.R02.s}</span> ${esc(rr.R02.m)}</p><p class="small">R09 (списки): <span class="st st-${st(rr.R09.s)}">${rr.R09.s}</span> ${esc(rr.R09.m)}</p><p class="small">R10 (PEP): <span class="st st-${st(rr.R10.s)}">${rr.R10.s}</span> ${esc(rr.R10.m)}</p>`; }
+  else if(id==='s6'){ x += `<p class="small">R07: <span class="st st-${st(rr.R07.s)}">${rr.R07.s}</span> ${esc(rr.R07.m)}</p>`; }
+  else if(id==='s7'){ x += `<p class="small">PASS: ${by('PASS').length} · WARN: ${by('WARN').join(', ')||'—'} · FAIL: ${by('FAIL').join(', ')||'—'} · STOP: ${by('STOP').join(', ')||'—'} · N/A: ${by('N/A').join(', ')||'—'}</p>`; }
+  else if(id==='s8'||id==='off'){ x += `<p class="small">Бали ${c.score} → ${esc(c.risk_label)}; ${esc(c.decision_label)}.</p>`; }
+  else if(id==='stop'){ x += c.stop.length ? c.stop.map(a=>`<div class="stopbox"><b>${esc(a.t)}</b><br>${esc(a.a)}${a.d?'<br>Повідомити СУО не пізніше: '+a.d:''}</div>`).join('') : `<p class="small mut">STOP немає.</p>`; }
+  else if(id==='q'){ x += `<p class="small">${c.q ? 'Анкету подано: працюють R16, R18 і частина критеріїв R12, R14, R15.' : 'Анкети немає: R16 і R18 мають статус N/A, R18 запитує анкету.'}</p>`; }
+  else if(id==='s9'){ x += `<p class="small">Документів до запиту: ${c.docs.length}; критеріїв ризику: ${c.criteria.length}; наступна актуалізація: ${c.next_review||'—'}.</p>`; }
+  else x += `<p class="small mut">Див. правила нижче.</p>`;
+  return x + `</div>`;
+}
+const st = s => s==='N/A' ? 'NA' : s;
+
+/* ---------- rules ---------- */
+const RULES = [
+ {g:'Достовірність документа', id:'R01', src:['pdf','edr'], th:['extract_max_age_days'],
+  how:['Рахує вік виписки від дати формування до дати перевірки.','Дата в майбутньому — ознака підробки.','Первинна верифікація — звірка з ЄДР (R02), тому застаріла виписка при доступному реєстрі — лише інформація.'],
+  out:[['FAIL','дата формування в майбутньому'],['WARN','старша за ліміт і реєстр недоступний → запит свіжої виписки'],['PASS','свіжа, або дані звірено з ЄДР']]},
+ {g:'Достовірність документа', id:'R02', src:['pdf','edr'],
+  how:['Шукає код у реєстрі на дату перевірки.','Порівнює найменування, стан, керівника, адресу, склад КБВ.'],
+  out:[['FAIL','коду немає в реєстрі або є розбіжності'],['PASS','усе збігається']]},
+ {g:'Достовірність документа', id:'R04', src:['pdf'],
+  how:['Перевіряє контрольну суму 8-значного коду ЄДРПОУ.','Типовий випадок FAIL — помилка розпізнавання скану (приклад 06).'],
+  out:[['FAIL','контрольна сума не сходиться'],['PASS','код валідний']]},
+ {g:'Ідентифікація і повноваження', id:'R03', src:['pdf'],
+  how:['Читає стан юрособи, відомості про припинення, банкрутство, санацію.'],
+  out:[['STOP','припинення або банкрутство → дія «не встановлювати відносини»'],['WARN','стан не визначено'],['PASS','зареєстровано']]},
+ {g:'Ідентифікація і повноваження', id:'R05', src:['pdf'],
+  how:['Обов\'язкові дані ст. 11 Закону 361-IX: найменування, форма, код, адреса, дата реєстрації, стан, керівник, засновники, КБВ.','Виконавчий орган (дод. 2 п. 26): посада керівника; колегіальний (правління, дирекція) — запит ПІБ членів.'],
+  out:[['WARN','бракує даних або орган колегіальний → документи'],['PASS','все є, орган одноосібний']]},
+ {g:'Ідентифікація і повноваження', id:'R15', src:['pdf','q'],
+  how:['Обмеження повноважень керівника зі статуту → рішення загальних зборів.','Представник за довіреністю (з анкети) → довіреність.','Довіреність, видана за кордоном → апостиль/легалізація і нотаріальний переклад, якщо повноваження не перевірено через СЕІ за КЕП.'],
+  out:[['WARN','обмеження, немає підписантів, бракує легалізації'],['PASS','обмежень немає (може бути запит довіреності)']]},
+ {g:'Ідентифікація і повноваження', id:'R16', src:['pdf','q'],
+  how:['Порівнює з випискою те, що клієнт указав в анкеті: назву, код, адресу, керівника, КБВ.'],
+  out:[['WARN','розбіжності'],['N/A','анкети немає'],['PASS','збігається']]},
+ {g:'Власність і КБВ', id:'R06', src:['pdf'],
+  how:['КБВ зазначено або є причина відсутності.','Публічний емітент (лістинг) — окрема підстава (дод. 4 п. 6).'],
+  out:[['FAIL','ні КБВ, ні причини → запит структури'],['PASS','КБВ або обґрунтування є']]},
+ {g:'Власність і КБВ', id:'R07', src:['pdf','edr','q'], th:['kbv_threshold_pct','kbv_share_tolerance_pct','edd_min_share_pct'],
+  how:['Рахує ефективні частки фізосіб по ланцюгу (граф із виписки + реєстр для юросіб-засновників).','Порівнює з КБВ у виписці: хто ≥25% і не вказаний, хто вказаний без підстав.','Якщо є структура від клієнта — порівнює з ЄДР; розбіжність → дата виявлення і строк 5 робочих днів (дод. 4 п. 2-1).','Нерезиденти, яких розкрив клієнт поза реєстром → запит витягів з іноземних реєстрів.'],
+  out:[['WARN','розбіжності або нерозкритий ланцюг → примітка зі строком, запит структури (зразок — дод. 22)'],['PASS','ланцюг сходиться']]},
+ {g:'Власність і КБВ', id:'R17', src:['pdf','edr'], th:['complex_structure_levels','new_client_months'],
+  how:['Маркери акцій на пред\'явника, номінальних власників, трастів.','≥3 рівні юросіб між клієнтом і КБВ — незвично складна структура.','«Новий клієнт» (дод. 19 розд. I п. 4) — завжди додається як критерій без балів.'],
+  out:[['WARN','непрозора або складна структура'],['PASS','структура проста']]},
+ {g:'Списки і юрисдикції', id:'R09', src:['pdf','sanc','ref'], th:['sanctions_exact_score','sanctions_partial_score'],
+  how:['Скринінг усіх імен: компанія, керівник, засновники, КБВ, підписанти; нечіткий збіг з транслітерацією.','Тип списку з конфігу визначає процедуру: перелік терористів (дод. 14), РНБО, іноземні.','Повний збіг → STOP; частковий → ручне зіставлення.'],
+  out:[['STOP','повний збіг → процедура свого типу і строк СУО'],['WARN','частковий збіг (для переліку терористів — примітка дод. 14 п. 2 пп. 3)'],['PASS','збігів немає']]},
+ {g:'Списки і юрисдикції', id:'R10', src:['pdf','pep'], th:['pep_match_score','pep_former_months'],
+  how:['Скринінг керівника і всіх КБВ проти переліку PEP.','Чинний PEP або залишив посаду < 12 міс. → посилені заходи.','Колишній PEP понад 12 міс. → критерій ризику без балів.'],
+  out:[['WARN','PEP → дозвіл керівника банку, джерела статків і коштів'],['PASS','збігів немає або лише колишній PEP']]},
+ {g:'Списки і юрисдикції', id:'R11', src:['pdf','ref'],
+  how:['Країна засновників і КБВ, громадянство, адресні маркери держави-агресора.'],
+  out:[['STOP','зв\'язок із державою-агресором → відмова, повідомлення СУО'],['PASS','зв\'язку немає']]},
+ {g:'Списки і юрисдикції', id:'R08', src:['pdf','q','ref'],
+  how:['Країни засновників і КБВ, а також нерезиденти зі структури клієнта — проти списків: чорний і сірий FATF, ЄС, офшори КМУ, корупція, тероризм, внутрішній список банку.'],
+  out:[['WARN','нерезидент із ризикової юрисдикції; чорний список FATF → підлога «високий»'],['PASS','ризикових юрисдикцій немає']]},
+ {g:'Діяльність і ознаки фіктивності', id:'R12', src:['pdf','q','ref'],
+  how:['КВЕД, ключові слова, маркери правової форми — проти категорій дод. 19.','Участь у держзакупівлях — з анкети.','Деякі категорії інформаційні (ІТ, консалтинг) — критерій без балів.'],
+  out:[['WARN','категорія високого ризику; віртуальні активи → підлога «високий»'],['PASS','немає, або лише інформаційна категорія']]},
+ {g:'Діяльність і ознаки фіктивності', id:'R13', src:['pdf'], th:['young_company_months','recent_change_months'],
+  how:['Вік компанії від дати реєстрації.','Нещодавні зміни у виписці.'],
+  out:[['WARN','молода компанія або нещодавні зміни'],['PASS','інакше']]},
+ {g:'Діяльність і ознаки фіктивності', id:'R14', src:['pdf','q','ref'], th:['mass_registration_min','shell_criteria_for_high','shell_kbv_head_share_pct','shell_head_age_min','shell_head_age_max','shell_repeat_changes_min','shell_changes_lookback_months','shell_no_staff_turnover_uah'],
+  how:['Критерії дод. 19 розд. I п. 5: масова адреса (бізнес-центри — виняток), масова особа, КБВ-керівник (слабкий), обмеження керівника-КБВ, офшор, вік керівника, керівник з ТОТ, немає працівників при значному обсязі, повторні зміни.','Холдинги (КВЕД 64.20) — виняток.'],
+  out:[['WARN','1 критерій → документи дод. 1 п. 6'],['WARN','≥2 критерії → підлога «високий»'],['PASS','критеріїв немає']]},
+ {g:'Діяльність і ознаки фіктивності', id:'R18', src:['q'], th:['turnover_to_revenue_max','capacity_check_from_uah'],
+  how:['Обов\'язкові відомості дод. 1 п. 5: суть діяльності, послуги, джерела коштів, максимальна сума операцій на місяць.','Фінансова спроможність (п. 5-1): річний обсяг проти заявленого доходу; великий обсяг без даних про дохід.'],
+  out:[['WARN','бракує відомостей або обсяг непропорційний → документи'],['N/A','анкети немає → запит анкети'],['PASS','повно і правдоподібно']]}
+];
+const TH_LABEL = {extract_max_age_days:'макс. вік виписки, дн.',kbv_threshold_pct:'поріг КБВ, %',kbv_share_tolerance_pct:'допуск частки, п.п.',edd_min_share_pct:'ПЗНП: власники від, %',
+ sanctions_exact_score:'повний збіг від',sanctions_partial_score:'частковий збіг від',pep_match_score:'збіг PEP від',pep_former_months:'колишній PEP, міс.',
+ young_company_months:'молода компанія, міс.',recent_change_months:'нещодавні зміни, міс.',mass_registration_min:'масова реєстрація від',
+ shell_criteria_for_high:'критеріїв для «високий»',shell_kbv_head_share_pct:'КБВ-керівник від, %',shell_head_age_min:'вік керівника від',shell_head_age_max:'вік керівника до',
+ shell_repeat_changes_min:'повторних змін від',shell_changes_lookback_months:'вікно змін, міс.',shell_no_staff_turnover_uah:'без працівників: обсяг від, грн',
+ complex_structure_levels:'рівнів для «складна»',new_client_months:'новий клієнт, міс.',turnover_to_revenue_max:'обсяг / дохід, макс.',capacity_check_from_uah:'обсяг без доходу від, грн/міс.'};
+const fmt = v => typeof v==='number' && v>=10000 ? v.toLocaleString('uk-UA') : v;
+
+function drawRules(){
+  let h='', g=null;
+  for(const r of RULES){
+    const R = D.rules[r.id];
+    if(r.g!==g){ if(g) h+='</div>'; g=r.g; h+=`<div class="group">${esc(g)}</div><div class="rules">`; }
+    h += `<div class="rule" id="${r.id}" data-id="${r.id}"><div class="top"><span class="id">${r.id}</span><span class="t">${esc(R.title)}</span><span class="w" data-tip="Вага множить бали статусу (WARN ${D.points?.WARN??10}, FAIL ${D.points?.FAIL??25}).">×${R.weight}</span><span class="stb"></span></div>`;
+    h += `<div class="src">${r.src.map(chip).join('')}</div><div class="msgw"></div>`;
+    h += `<div class="more"><h4>Як перевіряється</h4><ul class="tight">${r.how.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
+    if(r.th) h += `<h4>Пороги (config/rules.yaml)</h4><table class="th-t">${r.th.map(k=>`<tr><td>${esc(TH_LABEL[k]||k)} <span class="hint">${k}</span></td><td>${esc(fmt(TH[k]))}</td></tr>`).join('')}</table>`;
+    h += `<h4>Можливі результати</h4>${r.out.map(([s,t])=>`<div style="margin:3px 0"><span class="st st-${st(s)}">${s}</span> ${esc(t)}</div>`).join('')}`;
+    h += `<h4>Підстава</h4><div>${esc(R.basis)}</div><div class="hint" style="margin-top:6px">Код: <code>app/rules/${r.id.toLowerCase()}.py</code></div></div></div>`;
+  }
+  $('#rules').innerHTML = h+'</div>';
+  document.querySelectorAll('.rule').forEach(c => c.addEventListener('click', e => { if(e.target.closest('.chip')) return; c.classList.toggle('open'); }));
+  let f = `<button class="pill on" data-s="">усі</button>` + Object.keys(SOURCES).map(k=>`<button class="pill" data-s="${k}"><i class="dot ${SOURCES[k].cls}"></i>${SOURCES[k].label} · ${(k==='pdf'?SRC_RULES.pdf.length:RULES.filter(r=>r.src.includes(k)).length)}</button>`).join('');
+  $('#srcflt').insertAdjacentHTML('beforeend', f);
+  $('#srcflt').querySelectorAll('.pill').forEach(b => b.onclick = () => setSrc(b.dataset.s||null));
+  $('#stflt').insertAdjacentHTML('beforeend', ['','STOP','FAIL','WARN','PASS','N/A'].map(s=>`<button class="pill${s?'':' on'}" data-st="${s}">${s||'усі'}</button>`).join(''));
+  $('#stflt').querySelectorAll('.pill').forEach(b => b.onclick = () => { ST=b.dataset.st||null; $('#stflt').querySelectorAll('.pill').forEach(x=>x.classList.toggle('on',x===b)); applyFilters(); });
+}
+function setSrc(k){ SRC=k; $('#srcflt').querySelectorAll('.pill').forEach(x=>x.classList.toggle('on',(x.dataset.s||null)===k)); applyFilters(); }
+function applyFilters(){
+  document.querySelectorAll('.rule').forEach(c => {
+    const r = RULES.find(x=>x.id===c.dataset.id);
+    let show = !SRC || r.src.includes(SRC);
+    if(ST && CASE) show = show && CASE.rules[r.id].s===ST;
+    c.classList.toggle('hide', !show);
+  });
+  document.querySelectorAll('.group').forEach(g => { const grid=g.nextElementSibling; const any=[...grid.children].some(c=>!c.classList.contains('hide')); g.style.display=grid.style.display=any?'':'none'; });
+}
+function openRule(id){ const c=document.getElementById(id); if(!c) return; c.classList.add('open'); c.classList.remove('hide'); c.scrollIntoView({behavior:'smooth',block:'center'}); c.classList.add('hl'); }
+
+/* ---------- scoring ---------- */
+const LEVEL = {low:'низький',medium:'середній',high:'високий',unacceptable:'неприйнятно високий'};
+function drawScore(){
+  const P = D.points, c = CASE;
+  const counts = c ? Object.values(c.rules).reduce((a,r)=>(a[r.s]=(a[r.s]||0)+1,a),{}) : null;
+  const S = [
+   {n:'1', h:'Статуси правил', v:`PASS ${P.PASS} · WARN ${P.WARN} · FAIL ${P.FAIL} · STOP ${P.STOP} балів`, tip:'Бали за статус множаться на вагу правила (R01 ×0,25; R05, R15, R18 ×0,5; інші ×1).', val:c?`WARN ${counts.WARN||0} · FAIL ${counts.FAIL||0} · STOP ${counts.STOP||0}`:''},
+   {n:'2', h:'Сума балів → рівень', v:D.levels.map(l=>`${LEVEL[l.level]} ≤ ${l.max_score>1000?'∞':l.max_score}`).join(' · '), tip:'Без STOP рівень не може бути «неприйнятно високий» — максимум «високий» (ADR-0009).', val:c?`${c.score} балів`:''},
+   {n:'3', h:term('підлога ризику','Підлога ризику'), v:'R08 (чорний FATF), R12 (віртуальні активи), R14 (≥2 критерії) — не нижче «високий»', tip:'Обов\'язковий мінімум за розд. IV п. 60: правило може підняти рівень, але не опустити.', val:c?LEVEL[c.risk]:''},
+   {n:'4', h:term('STOP'), v:'будь-який STOP → неприйнятно високий; документи в клієнта не запитуються', tip:'Щоб не попередити клієнта (дод. 14 п. 1 — без попереднього повідомлення). Строк СУО: негайно або наступний робочий день.', val:c?(c.stop.length?`${c.stop.length} дія(ї)`:'немає'):''},
+   {n:'5', h:'Висновок', v:'STOP → ескалація; WARN/FAIL → запит документів; інакше → продовжити', tip:'Також: критерії ризику (п. 66), примітки, дата наступної актуалізації (1 / 3 / 5 років за рівнем — дод. 1 п. 13).', val:c?c.decision_label:''}
+  ];
+  $('#flow').innerHTML = S.map((s,i)=>`${i?'<span class="arrowr">→</span>':''}<div class="fstep" data-tip="${esc(s.tip)}"><div class="n">крок ${s.n}</div><div class="h">${s.h}</div><div class="v">${esc(s.v)}</div>${s.val?`<div class="val">${esc(s.val)}</div>`:''}</div>`).join('');
+  if(!c){ $('#verdict').innerHTML = `<p class="mut">Оберіть приклад угорі, щоб побачити висновок, примітки, STOP-дії, документи і критерії ризику.</p>`; return; }
+  let h = `<h3>${esc(c.title)} <span class="hint">${esc(c.id)}${c.q?' · з анкетою клієнта':' · без анкети'}</span></h3><div class="verdict">
+   <div class="vbox"><div class="k">Висновок</div><div class="v">${esc(c.decision_label)}</div></div>
+   <div class="vbox"><div class="k">Рівень ризику</div><div class="v">${esc(c.risk_label)}</div></div>
+   <div class="vbox"><div class="k">Бали</div><div class="v">${c.score}</div></div>
+   <div class="vbox"><div class="k">Наступна актуалізація</div><div class="v">${c.next_review||'—'}</div></div></div>`;
+  h += c.stop.map(a=>`<div class="stopbox"><b>${esc(a.t)}</b> — ${esc(a.a)}${a.d?`<br>Повідомити ${term('СУО')} не пізніше: <b>${a.d}</b>`:''}</div>`).join('');
+  h += c.notes.map(n=>`<div class="note">${esc(n)}</div>`).join('');
+  if(c.docs.length) h += `<h3 style="margin-top:12px">Документи до запиту</h3><ul class="tight">${c.docs.map(d=>`<li>${esc(d)}</li>`).join('')}</ul>`;
+  if(c.criteria.length) h += `<h3 style="margin-top:12px">Критерії ризику на дату перевірки</h3><ul class="tight">${c.criteria.map(d=>`<li>${esc(d)}</li>`).join('')}</ul>`;
+  $('#verdict').innerHTML = h;
+}
+
+/* ---------- case selection ---------- */
+const DCOLOR = {proceed:'var(--ok)', request_docs:'var(--warn)', stop_escalate:'var(--pu)'};
+function drawCases(){
+  const bar = $('#casebar');
+  bar.insertAdjacentHTML('beforeend', `<button class="pill on" data-c="">без прикладу</button>` + D.cases.map(c=>`<button class="pill" data-c="${c.id}" data-tip="${esc('<b>'+c.title+'</b><br>'+c.decision_label+' · '+c.risk_label+(c.q?'<br>з анкетою клієнта':''))}"><i class="dot" style="background:${DCOLOR[c.decision]}"></i>${c.id.slice(0,2)} ${esc(c.title)}</button>`).join(''));
+  bar.querySelectorAll('.pill').forEach(b => b.onclick = () => setCase(b.dataset.c||null));
+}
+function setCase(id){
+  CASE = id ? D.cases.find(c=>c.id===id) : null;
+  $('#casebar').querySelectorAll('.pill').forEach(b => b.classList.toggle('on', (b.dataset.c||null)===id));
+  $('#stflt').style.display = CASE ? '' : 'none'; if(!CASE) ST=null;
+  document.querySelectorAll('.rule').forEach(c => {
+    const r = CASE && CASE.rules[c.dataset.id];
+    c.querySelector('.stb').innerHTML = r ? `<span class="st st-${st(r.s)}">${r.s}</span>` : '';
+    c.querySelector('.msgw').innerHTML = r && r.s!=='PASS' ? `<div class="msg">${esc(r.m)}</div>` : '';
+  });
+  document.querySelectorAll('#pipe .badge').forEach(t => {
+    const id = t.dataset.for; let v = '';
+    if(CASE){ const rr=CASE.rules;
+      if(id==='s7') v = Object.values(rr).filter(r=>r.s!=='PASS'&&r.s!=='N/A').length+' сигнал(и)';
+      if(id==='s8') v = CASE.score+' б. · '+LEVEL[CASE.risk];
+      if(id==='q') v = CASE.q?'подано':'немає';
+      if(id==='stop') v = CASE.stop.length?CASE.stop.length+' дія':'—';
+      if(id==='s5') v = ['R02','R09','R10'].filter(k=>rr[k].s!=='PASS').join(' ') || 'ок';
+      if(id==='s6') v = rr.R07.s==='PASS'?'ок':'R07 '+rr.R07.s; }
+    t.textContent = v;
+  });
+  applyFilters(); drawScore();
+  const sel = document.querySelector('#pipe .node.sel'); selectNode(sel ? sel.dataset.id : 's7');
+}
+
+/* ---------- tooltip ---------- */
+const tip = $('#tip');
+document.addEventListener('mouseover', e => { const t = e.target.closest('[data-tip]'); if(t){ tip.innerHTML = t.dataset.tip; tip.classList.add('on'); } });
+document.addEventListener('mouseout', e => { const t = e.target.closest('[data-tip]'); if(t && !t.contains(e.relatedTarget)) tip.classList.remove('on'); });
+document.addEventListener('mousemove', e => { if(!tip.classList.contains('on')) return;
+  const w = tip.offsetWidth, h = tip.offsetHeight; let x = e.clientX+14, y = e.clientY+16;
+  if(x+w > innerWidth-8) x = e.clientX-w-14; if(y+h > innerHeight-8) y = e.clientY-h-14; tip.style.left=x+'px'; tip.style.top=y+'px'; });
+
+drawPipe(); drawRules(); drawCases(); setCase(null);
+</script>
+</body>
+</html>
