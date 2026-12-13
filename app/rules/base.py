@@ -40,6 +40,8 @@ class RuleResult(BaseModel):
     evidence: list[Evidence] = []
     documents: list[Text] = []  # documents to request from the client
     points: float = 0.0
+    risk_floor: str | None = None  # minimum risk level this finding imposes (low|medium|high)
+    notes: list[Text] = []         # what the officer must know about the consequences
 
 
 @dataclass
@@ -51,6 +53,8 @@ class Finding:
     en: str
     evidence: list[Evidence] = field(default_factory=list)
     documents: list[Text] = field(default_factory=list)
+    risk_floor: str | None = None
+    notes: list[Text] = field(default_factory=list)
 
 
 @dataclass

@@ -50,6 +50,17 @@ class Person(BaseModel):
     role: str | None = None
     since: date | None = None
     evidence: Evidence | None = None
+    birth_date: Sourced[date] = Sourced()  # only if the extract states it (Annex 19 I.5(2): age)
+    address: Sourced[str] = Sourced()      # place of residence/registration, if stated
+
+
+class Change(BaseModel):
+    """One entry of the registry's change history (Annex 19 I.5(2): repeated changes)."""
+
+    date: date
+    kind: str = Field(description="head | kbv | name | founders | address | other")
+    note: str = ""
+    evidence: Evidence | None = None
 
 
 class Founder(BaseModel):
@@ -103,6 +114,8 @@ class CompanyProfile(BaseModel):
     kbv_absence_reason: Sourced[str] = Sourced()
     ownership_structure_note: Sourced[str] = Sourced()
     # other
+    change_history: list[Change] = []
+
     branches: Sourced[str] = Sourced()
     tax_registration: Sourced[str] = Sourced()
 

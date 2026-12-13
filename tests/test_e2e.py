@@ -1,4 +1,4 @@
-"""End-to-end on the six synthetic extracts: expected outcomes are fixed in samples/expected.json."""
+"""End-to-end on the seven synthetic extracts: expected outcomes are fixed in samples/expected.json."""
 
 from datetime import date
 from pathlib import Path
@@ -10,7 +10,8 @@ from app.pipeline import run_check
 from app.rules.base import Status
 
 ROOT = Path(__file__).resolve().parents[1]
-CASES = ["01_clean", "02_complex_ownership", "03_nonresident", "04_sanctions_hit", "05_terminating", "06_scan_ocr_error"]
+CASES = ["01_clean", "02_complex_ownership", "03_nonresident", "04_sanctions_hit", "05_terminating", "06_scan_ocr_error",
+         "07_shell_indicators"]
 
 
 @pytest.mark.parametrize("case_id", CASES)

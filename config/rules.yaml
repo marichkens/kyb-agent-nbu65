@@ -24,6 +24,15 @@ thresholds:
   sanctions_partial_score: 82       # R09: WARN at or above
   pep_match_score: 90               # R10
   mass_registration_min: 10         # R14: entities at one address / per person
+  # R14 shell-company criteria (Reg. 65, Annex 19 sec. I p. 5; Annex 1 pp. 6-8)
+  shell_criteria_for_high: 2        # this many criteria = suspicion -> risk at least "high" (sec. IV p. 60(3))
+  shell_kbv_head_share_pct: 50      # UBO-director with more than this share whose powers are limited
+  shell_head_age_min: 20            # director younger than this ...
+  shell_head_age_max: 75            # ... or older than this
+  shell_repeat_changes_min: 2       # this many changes of one kind (director / UBO / name) ...
+  shell_changes_lookback_months: 24 # ... within this window
+  shell_weak_criteria: [kbv_is_officer]  # count only together with another criterion
+  holding_kved: ["64.20"]           # Annex 1 p. 7: transparent holdings are exempt
 
 # Points added to the risk score per status; the rule may override with its own weight.
 status_points:
@@ -107,10 +116,10 @@ rules:
     weight: 0.5
     basis: {uk: "Положення №65, дод. 19 розд. I п. 3 пп. 2, п. 5 пп. 2", en: "Reg. 65, Annex 19 sec. I p. 3(2), p. 5(2)", verified: false}
   R14:
-    title_uk: "Масова адреса, керівник чи засновник"
-    title_en: "Mass registration address / director / founder"
+    title_uk: "Критерії компанії-оболонки"
+    title_en: "Shell-company criteria"
     weight: 1.0
-    basis: {uk: "Положення №65, дод. 19 розд. I п. 5 пп. 2 — ознаки компанії-оболонки", en: "Reg. 65, Annex 19 sec. I p. 5(2) — shell-company criteria", verified: false}
+    basis: {uk: "Положення №65, дод. 19 розд. I п. 5; дод. 1 п. 6–8; розд. IV п. 60 пп. 3, п. 61 пп. 2", en: "Reg. 65, Annex 19 sec. I p. 5; Annex 1 pp. 6–8; sec. IV pp. 60(3), 61(2)", verified: false}
   R15:
     title_uk: "Повноваження підписанта та обмеження"
     title_en: "Signatory powers and limitations"

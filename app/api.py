@@ -88,7 +88,8 @@ def get_report(check_id: str, lang: Literal["uk", "en"] = "uk", format: Literal[
 
 class OfficerDecision(BaseModel):
     officer: str
-    decision: Literal["approve", "request_docs", "reject", "escalate"]
+    # unacceptable_risk: e.g. shell-company suspicion not refuted (Reg. 65, Annex 1 p. 8)
+    decision: Literal["approve", "request_docs", "reject", "escalate", "unacceptable_risk"]
     comment: str = ""
 
 

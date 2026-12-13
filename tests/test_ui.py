@@ -17,3 +17,14 @@ def test_ui_runs_sample():
     at.sidebar.button[0].click().run()
     assert not at.exception
     assert at.session_state["result"]["verdict"]["decision"] == "request_docs"
+
+
+def test_ui_shows_shell_note():
+    at = st_testing.AppTest.from_file(APP, default_timeout=60)
+    at.run()
+    at.sidebar.selectbox[0].set_value("07_shell_indicators").run()
+    at.sidebar.selectbox[1].set_value("parser").run()
+    at.sidebar.button[0].click().run()
+    assert not at.exception
+    assert any("компанію-оболонку" in w.value for w in at.warning)
+    assert at.session_state["result"]["verdict"]["risk_level"] == "high"

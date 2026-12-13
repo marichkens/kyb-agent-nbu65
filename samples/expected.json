@@ -62,5 +62,16 @@
       "R04": "FAIL",
       "R02": "FAIL"
     }
+  },
+  "07_shell_indicators": {
+    "title": "Ознаки компанії-оболонки",
+    "file": "07_shell_indicators.pdf",
+    "as_of": "2026-12-09",
+    "decision": "request_docs",
+    "risk_level": "high",
+    "statuses": {
+      "R14": "WARN",
+      "R15": "WARN"
+    }
   }
 }

@@ -48,7 +48,7 @@ def _after_colon(text: str) -> str:
 
 def extract(doc: ParsedDocument) -> RawExtraction:
     f: dict = {k: empty_field() for k in RawExtraction.model_fields if k not in
-               ("head", "kved", "signatories", "founders", "beneficiaries")}
+               ("head", "kved", "signatories", "founders", "beneficiaries", "change_history")}
     head = RawPerson(name="", role="", since="", quote="")
     kved, signatories, founders, kbv = [], [], [], []
     section = 0

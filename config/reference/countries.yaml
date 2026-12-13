@@ -5,3 +5,8 @@ aggressor: [RU]                # STOP / unacceptably high risk (R11)
 high_risk: [KP, IR, MM, BY, SY] # EDD (R08)
 elevated:  [CY, VG, BZ, PA, SC, AE, MT]  # non-resident holding / offshore-like: EDD questions (R08)
 aggressor_address_markers: ["москва", "санкт-петербург", "російська федерація", "росія", "рф,"]
+# R14: Cabinet of Ministers list of offshore zones (ILLUSTRATIVE subset; production:
+# the current CMU order). A founder/UBO registered here is a shell criterion.
+offshore_cmu: [VG, BZ, PA, SC, BS, KY, MH, VU, WS, AI, BM]
+# R14: director registered on the temporarily occupied territory (ILLUSTRATIVE markers).
+tot_address_markers: ["автономна республіка крим", "севастополь", "м. донецьк", "м. луганськ"]

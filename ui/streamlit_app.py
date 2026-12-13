@@ -200,6 +200,8 @@ tabs = st.tabs([T("decision"), T("rules"), T("fields"), T("ownership"), T("audit
 
 # ---------------------------------------------------------------- decision
 with tabs[0]:
+    for n in v.get("notes", []):
+        st.warning(n[lang])
     st.markdown(f"#### {T('documents')}")
     if v["documents"]:
         for d in v["documents"]:
@@ -299,7 +301,7 @@ with tabs[5]:
     st.caption(T("disclaimer"))
     with st.form("decision"):
         officer = st.text_input(T("officer"))
-        options = ["approve", "request_docs", "escalate", "reject"]
+        options = ["approve", "request_docs", "escalate", "unacceptable_risk", "reject"]
         dec = st.selectbox(T("officer_decision"), options)
         comment = st.text_area(T("comment"))
         if st.form_submit_button(T("save_decision")) and officer:

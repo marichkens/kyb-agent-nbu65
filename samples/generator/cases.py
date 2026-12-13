@@ -1,4 +1,4 @@
-"""Six synthetic EDR extracts of fictional companies.
+"""Seven synthetic EDR extracts of fictional companies.
 
 All names, codes, addresses and people are invented. Dates are offsets in days
 from the generation base date, so the samples can be regenerated at any time
@@ -202,6 +202,39 @@ CASES: list[dict] = [
         "scan": True,
         "expected": {"decision": "request_docs", "risk_level": "high",
                      "statuses": {"R04": "FAIL", "R02": "FAIL"}},
+    },
+    {
+        "id": "07_shell_indicators",
+        "title": "Ознаки компанії-оболонки",
+        "edrpou": make_valid("4473019"),
+        "full_name": f'{TOV} "ВЕКТОР МЕДІА ПРОМО"',
+        "short_name": 'ТОВ "ВЕКТОР МЕДІА ПРОМО"',
+        "legal_form": TOV,
+        "address": "61002, Харківська обл., м. Харків, вул. Садова, буд. 8, кв. 14",
+        "status": "зареєстровано",
+        "termination": "відсутні",
+        "bankruptcy": "відсутні",
+        "reg_days_ago": 1100,
+        "change_days_ago": 400,
+        "change_note": "зміна місцезнаходження",
+        "extract_days_ago": 4,
+        "kved": [("73.11", "Рекламні агентства", True),
+                 ("70.22", "Консультування з питань комерційної діяльності й керування", False)],
+        # The UBO is the director and a mass nominee (41 entities); his powers are limited by the charter.
+        "head": ("ОСТАПЧУК ВІКТОР ГЕННАДІЙОВИЧ", "директор", 1100),
+        "signatories": [("ОСТАПЧУК ВІКТОР ГЕННАДІЙОВИЧ", "керівник")],
+        "authority_limits": ("Керівник укладає правочини на суму понад 50 000,00 грн лише за "
+                             "попереднім рішенням загальних зборів учасників"),
+        "founders": [{"name": "ОСТАПЧУК ВІКТОР ГЕННАДІЙОВИЧ", "kind": "person", "country": "UA",
+                      "share": 100.0, "amount": 10000.00}],
+        "capital": 10000.00,
+        "kbv": [{"name": "ОСТАПЧУК ВІКТОР ГЕННАДІЙОВИЧ", "citizenship": "Україна",
+                 "influence": "прямий вирішальний вплив", "share": 100.0}],
+        "kbv_absent_reason": None,
+        "structure_note": "Структура власності: фізична особа ОСТАПЧУК В.Г. володіє 100% статутного капіталу.",
+        "scan": False,
+        "expected": {"decision": "request_docs", "risk_level": "high",
+                     "statuses": {"R14": "WARN", "R15": "WARN"}},
     },
 ]
 

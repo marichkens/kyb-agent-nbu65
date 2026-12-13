@@ -13,6 +13,7 @@ from pydantic import BaseModel
 
 from app.extract.schema import (
     Beneficiary,
+    Change,
     CompanyProfile,
     Evidence,
     Founder,
@@ -33,6 +34,17 @@ class RawPerson(BaseModel):
     name: str
     role: str
     since: str
+    quote: str
+    birth_date: str = ""
+    birth_date_quote: str = ""
+    address: str = ""
+    address_quote: str = ""
+
+
+class RawChange(BaseModel):
+    date: str
+    kind: str  # head | kbv | name | founders | address | other
+    note: str
     quote: str
 
 
@@ -98,6 +110,7 @@ class RawExtraction(BaseModel):
     signatories: list[RawPerson]
     founders: list[RawFounder]
     beneficiaries: list[RawBeneficiary]
+    change_history: list[RawChange] = []
 
 
 def empty_field() -> RawField:
@@ -188,6 +201,15 @@ def ground(raw: RawExtraction, doc: ParsedDocument) -> tuple[CompanyProfile, Gro
         if ev:
             p.head = Person(name=N.norm_name(raw.head.name), role=raw.head.role or None,
                             since=N.parse_date(raw.head.since), evidence=ev)
+            if raw.head.birth_date.strip():
+                bev = _ev(doc, raw.head.birth_date_quote, raw.head.birth_date, rep, "head.birth_date")
+                bd = N.parse_date(raw.head.birth_date)
+                if bev and bd:
+                    p.head.birth_date = Sourced(value=bd, evidence=bev)
+            if raw.head.address.strip():
+                aev = _ev(doc, raw.head.address_quote, raw.head.address, rep, "head.address")
+                if aev:
+                    p.head.address = Sourced(value=raw.head.address.strip(), evidence=aev)
 
     for i, k in enumerate(raw.kved):
         ev = _ev(doc, k.quote, k.code, rep, f"kved[{i}]")
@@ -211,4 +233,11 @@ def ground(raw: RawExtraction, doc: ParsedDocument) -> tuple[CompanyProfile, Gro
             p.beneficiaries.append(Beneficiary(
                 name=N.norm_name(b.name), citizenship=N.country_iso(b.citizenship),
                 influence=N.influence(b.influence), share_pct=N.parse_number(b.share_pct), evidence=ev))
+    kinds = {"head", "kbv", "name", "founders", "address"}
+    for i, c in enumerate(raw.change_history):
+        ev = _ev(doc, c.quote, c.date, rep, f"change_history[{i}]")
+        d = N.parse_date(c.date)
+        if ev and d:
+            k = c.kind.strip().lower()
+            p.change_history.append(Change(date=d, kind=k if k in kinds else "other", note=c.note.strip(), evidence=ev))
     return p, rep

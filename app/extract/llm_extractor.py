@@ -15,7 +15,7 @@ import anthropic
 from app.extract.raw import RawExtraction, strict_json_schema
 from app.ingest.document import ParsedDocument
 
-PROMPT_VERSION = "extract_v1"
+PROMPT_VERSION = "extract_v2"
 PROMPT = (Path(__file__).parent / "prompts" / f"{PROMPT_VERSION}.md").read_text("utf-8")
 MODEL = os.environ.get("KYB_LLM_MODEL", "claude-opus-5-5")
 EFFORT = os.environ.get("KYB_LLM_EFFORT", "medium")

@@ -33,6 +33,8 @@
   <div class="card"><span class="muted">{{ t('score') }}</span><b>{{ r.verdict.score }}</b></div>
 </div>
 
+{% if r.verdict.notes %}<h2>{{ t('notes') }}</h2>
+<ul>{% for n in r.verdict.notes %}<li>{{ n[lang] }}</li>{% endfor %}</ul>{% endif %}
 <h2>{{ t('documents') }}</h2>
 {% if r.verdict.documents %}<ul>{% for d in r.verdict.documents %}<li>{{ d[lang] }}</li>{% endfor %}</ul>
 {% else %}<p>{{ t('no_documents') }}</p>{% endif %}

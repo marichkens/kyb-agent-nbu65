@@ -4,5 +4,8 @@ version: "demo-2026-12"
 addresses:
   - {pattern: "м. Київ, вул. Лугова, буд. 17", entities: 37}
   - {pattern: "м. Харків, вул. Вигадана, буд. 3", entities: 22}
+# Annex 19 I.5(2): mass addresses of business centres are not a shell criterion.
+business_centers:
+  - "м. Київ, вул. Хрещатик, буд. 100"
 persons:
   - {name: "ОСТАПЧУК ВІКТОР ГЕННАДІЙОВИЧ", role: "керівник", entities: 41}
