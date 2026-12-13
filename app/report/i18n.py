@@ -32,6 +32,17 @@ STRINGS: dict[str, dict[str, str]] = {
     "source": {"uk": "Джерело", "en": "Source"},
     "unverified_ref": {"uk": "пункт потребує звірки", "en": "point to be verified"},
     "documents": {"uk": "Документи до запиту в клієнта", "en": "Documents to request from the client"},
+    "no_documents_stop": {"uk": "При STOP документи в клієнта не запитуються: відносини не встановлюються, а запит може "
+                                "попередити клієнта (дод. 14 п. 1 — без попереднього повідомлення).",
+                          "en": "On a STOP no documents are requested: relations are not established and a request could "
+                                "tip the client off (Annex 14 p. 1 — without prior notice)."},
+    "stop_actions": {"uk": "Що має зробити банк (STOP)", "en": "What the bank must do (STOP)"},
+    "legal_ground": {"uk": "Підстава відмови", "en": "Ground of refusal"},
+    "ground_by_fm": {"uk": "визначає фінмоніторинг (конкретні абзаци, пункти, частини ст. 15 Закону 361-IX — дод. 12 п. 8)",
+                     "en": "set by financial monitoring (exact paragraphs, points, parts of Art. 15 of Law 361-IX — Annex 12 p. 8)"},
+    "suo_deadline": {"uk": "Повідомити СУО не пізніше", "en": "Inform the SUO by"},
+    "suo_note": {"uk": "Агент нічого не надсилає — це нагадування працівнику.",
+                 "en": "The agent sends nothing — this is a reminder for the officer."},
     "anketa": {"uk": "Чернетка анкети (дод. 23)", "en": "Draft client questionnaire (Annex 23)"},
     "anketa_hint": {"uk": "Джерело кожного пункту: виписка, реєстр, анкета клієнта або ця перевірка. Порожні пункти "
                           "заповнює працівник; до анкети вносяться лише дані, підтверджені документами (дод. 1 п. 22).",

@@ -34,12 +34,17 @@
 </div>
 {% if r.verdict.next_review %}<p class="muted">{{ t('next_review') }}: {{ r.verdict.next_review }}</p>{% endif %}
 
+{% if r.verdict.stop_actions %}<h2>{{ t('stop_actions') }}</h2>
+<ul>{% for a in r.verdict.stop_actions %}<li><b>{{ a.title[lang] }}</b>{% if a.subject %} — {{ a.subject }}{% endif %}<br>{{ a.action[lang] }}
+<br><span class="muted">{{ t('legal_ground') }}: {{ a.law_ref or t('ground_by_fm') }} · {{ a.basis }}{% if a.deadline %} · {{ t('suo_deadline') }}: {{ a.deadline }}{% endif %}</span></li>{% endfor %}</ul>
+<p class="muted">{{ t('suo_note') }}</p>{% endif %}
 {% if r.verdict.notes %}<h2>{{ t('notes') }}</h2>
 <ul>{% for n in r.verdict.notes %}<li>{{ n[lang] }}</li>{% endfor %}</ul>{% endif %}
 {% if r.verdict.criteria %}<h2>{{ t('criteria') }} · {{ r.as_of }}</h2>
 <ul>{% for c in r.verdict.criteria %}<li><span class="muted">{{ c.rule }}</span> {{ c.text[lang] }}</li>{% endfor %}</ul>{% endif %}
 <h2>{{ t('documents') }}</h2>
 {% if r.verdict.documents %}<ul>{% for d in r.verdict.documents %}<li>{{ d[lang] }}</li>{% endfor %}</ul>
+{% elif r.verdict.stop_actions or r.verdict.decision == 'stop_escalate' %}<p>{{ t('no_documents_stop') }}</p>
 {% else %}<p>{{ t('no_documents') }}</p>{% endif %}
 
 <h2>{{ t('rules') }}</h2>

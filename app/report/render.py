@@ -67,6 +67,15 @@ def to_pdf(result, lang: str = "uk") -> bytes:
           f'{escape(t("score", lang))}: {v["score"]}'
           + (f' · {escape(t("next_review", lang))}: {v["next_review"]}' if v.get("next_review") else "")),
     ]
+    if v.get("stop_actions"):
+        story.append(P(escape(t("stop_actions", lang)), "h2"))
+        for a in v["stop_actions"]:
+            dl = f' · {t("suo_deadline", lang)}: {a["deadline"]}' if a.get("deadline") else ""
+            story.append(P(f'• <b>{escape(a["title"][lang])}</b>{" — " + escape(a["subject"]) if a.get("subject") else ""}: '
+                           f'{escape(a["action"][lang])}'))
+            story.append(P(escape(f'{t("legal_ground", lang)}: {a.get("law_ref") or t("ground_by_fm", lang)} · '
+                                  f'{a["basis"]}{dl}'), "small"))
+        story.append(P(escape(t("suo_note", lang)), "small"))
     if v.get("notes"):
         story.append(P(escape(t("notes", lang)), "h2"))
         story += [P("• " + escape(n[lang])) for n in v["notes"]]
@@ -77,7 +86,7 @@ def to_pdf(result, lang: str = "uk") -> bytes:
     if v["documents"]:
         story += [P("• " + escape(d[lang])) for d in v["documents"]]
     else:
-        story.append(P(escape(t("no_documents", lang))))
+        story.append(P(escape(t("no_documents_stop" if v["decision"] == "stop_escalate" else "no_documents", lang))))
 
     story.append(P(escape(t("rules", lang)), "h2"))
     rows = [[P("ID"), P(escape(t("rule", lang))), P(escape(t("status", lang))), P(escape(t("result", lang))),

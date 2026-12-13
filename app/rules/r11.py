@@ -1,6 +1,6 @@
 """R11 — link to the aggressor state (citizenship, residence, address, founders)."""
 
-from app.rules.base import Context, Finding, Status, Text, evs
+from app.rules.base import Context, Finding, Status, Text, evs, stop_action
 
 
 def check(ctx: Context) -> Finding:
@@ -22,5 +22,6 @@ def check(ctx: Context) -> Finding:
         return Finding(Status.STOP, "Зв'язок із державою-агресором: " + ", ".join(found_uk) + ". Неприйнятно високий ризик.",
                        "Link to the aggressor state: " + ", ".join(found_en) + ". Unacceptably high risk.", evs(*ev),
                        criteria=[Text(uk="зв'язок із державою-агресором: " + ", ".join(found_uk) + " (п. 61)",
-                                      en="link to the aggressor state: " + ", ".join(found_en))])
+                                      en="link to the aggressor state: " + ", ".join(found_en))],
+                       stop_actions=[stop_action(ctx, "aggressor")])
     return Finding(Status.PASS, "Зв'язку з державою-агресором не виявлено.", "No link to the aggressor state found.")

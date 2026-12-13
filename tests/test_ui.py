@@ -52,3 +52,13 @@ def test_ui_shows_anketa_draft():
     assert not at.exception
     tables = [df.value for df in at.dataframe if "№" in df.value.columns]
     assert tables and "31-1" in tables[0]["№"].tolist() and "41827369" in tables[0].to_string()
+
+
+def test_ui_shows_stop_action_for_terrorist_list():
+    at = st_testing.AppTest.from_file(APP, default_timeout=60)
+    at.run()
+    at.sidebar.selectbox[0].set_value("08_terrorist_list").run()
+    at.sidebar.selectbox[1].set_value("parser").run()
+    at.sidebar.button[0].click().run()
+    assert not at.exception
+    assert any("заморозити активи" in e.value and "визначає фінмоніторинг" in e.value for e in at.error)

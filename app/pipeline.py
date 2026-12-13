@@ -37,7 +37,7 @@ from app.ownership.graph import OwnershipResult, build, build_declared, root_nam
 from app.report import anketa as anketa_mod
 from app.rules import engine
 from app.rules.base import Context, RuleResult
-from app.scoring import Verdict, add_edd_notes, aggregate, set_next_review
+from app.scoring import Verdict, add_edd_notes, aggregate, set_next_review, set_stop_deadlines
 from app.validate.edrpou import is_valid
 
 
@@ -165,6 +165,7 @@ def run_check(pdf_path: str | Path, *, as_of: date | None = None, questionnaire:
         verdict = aggregate(results, cfg)
         add_edd_notes(verdict, own, cfg["thresholds"])
         set_next_review(verdict, as_of, cfg["thresholds"])
+        set_stop_deadlines(verdict, as_of)
         s["summary"] = f"score {verdict.score}, risk {verdict.risk_level}, decision {verdict.decision}"
     with log.step(9, "report") as s:
         versions = Versions(

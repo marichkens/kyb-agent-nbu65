@@ -6,7 +6,7 @@ from datetime import date
 
 from pydantic import BaseModel
 
-from app.rules.base import RuleResult, Status, Text
+from app.rules.base import RuleResult, Status, StopAction, Text
 
 DECISIONS = {
     "proceed": Text(uk="Можна продовжувати", en="Proceed"),
@@ -39,6 +39,7 @@ class Verdict(BaseModel):
     notes: list[Text] = []
     criteria: list[RiskCriterion] = []  # risk criteria on the check date (Reg. 65 sec. IV p. 66)
     next_review: date | None = None     # next update of client data (Annex 1 p. 13)
+    stop_actions: list[StopAction] = []  # what the bank must do on each STOP (Annexes 12, 14)
 
 
 def aggregate(results: list[RuleResult], cfg: dict) -> Verdict:
@@ -62,7 +63,9 @@ def aggregate(results: list[RuleResult], cfg: dict) -> Verdict:
     else:
         decision = "proceed"
     seen, docs = set(), []
-    for r in results:
+    # On a STOP the bank does not continue onboarding and must not tip the client off
+    # (Annex 14 p. 1: freezing "without prior notice"), so no documents are requested.
+    for r in results if not counts["STOP"] else []:
         for d in r.documents:
             if d.uk not in seen:
                 seen.add(d.uk)
@@ -76,6 +79,7 @@ def aggregate(results: list[RuleResult], cfg: dict) -> Verdict:
     return Verdict(score=score, risk_level=level, risk_label=LEVELS[level], decision=decision,
                    decision_label=DECISIONS[decision], counts=counts, documents=docs, notes=notes,
                    criteria=[RiskCriterion(rule=r.id, text=c) for r in results for c in r.criteria],
+                   stop_actions=[a for r in results for a in r.stop_actions],
                    manual_review=bool(counts["FAIL"]) or decision == "stop_escalate")
 
 
@@ -105,3 +109,14 @@ def set_next_review(verdict: Verdict, as_of: date, th: dict) -> None:
             verdict.next_review = as_of.replace(year=as_of.year + years)
         except ValueError:  # 29 February
             verdict.next_review = as_of.replace(year=as_of.year + years, day=28)
+
+
+def set_stop_deadlines(verdict: Verdict, as_of: date) -> None:
+    """Reminder of when the SUO must be informed (Annex 12 pp. 3, 5; Annex 14). The agent sends nothing."""
+    from app.ownership.compare import add_working_days
+
+    for a in verdict.stop_actions:
+        if a.deadline_kind == "immediately":
+            a.deadline = as_of
+        elif a.deadline_kind == "next_working_day":
+            a.deadline = add_working_days(as_of, 1)

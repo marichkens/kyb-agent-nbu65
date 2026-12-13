@@ -21,7 +21,7 @@ def test_full_flow():
     cid = r.json()["id"]
     assert c.get(f"/checks/{cid}").json()["verdict"]["risk_level"] == "unacceptable"
     html = c.get(f"/checks/{cid}/report?lang=en")
-    assert html.status_code == 200 and "Escalate" in html.text
+    assert html.status_code == 200 and "Match with an NSDC sanctions list" in html.text and "Inform the SUO by" in html.text
     pdf = c.get(f"/checks/{cid}/report?lang=uk&format=pdf")
     assert pdf.content.startswith(b"%PDF")
     assert c.post(f"/checks/{cid}/decision", json={"officer": "t", "decision": "escalate"}).status_code == 200

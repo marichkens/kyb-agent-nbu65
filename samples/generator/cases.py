@@ -1,4 +1,4 @@
-"""Seven synthetic EDR extracts of fictional companies.
+"""Eight synthetic EDR extracts of fictional companies.
 
 All names, codes, addresses and people are invented. Dates are offsets in days
 from the generation base date, so the samples can be regenerated at any time
@@ -235,6 +235,37 @@ CASES: list[dict] = [
         "scan": False,
         "expected": {"decision": "request_docs", "risk_level": "high",
                      "statuses": {"R14": "WARN", "R15": "WARN"}},
+    },
+    {
+        "id": "08_terrorist_list",
+        "title": "Збіг із переліком терористів",
+        "edrpou": make_valid("4519273"),
+        "full_name": f'{TOV} "ПРИКАРПАТСЬКІ ЕКОТУРИ"',
+        "short_name": 'ТОВ "ПРИКАРПАТСЬКІ ЕКОТУРИ"',
+        "legal_form": TOV,
+        "address": "76018, Івано-Франківська обл., м. Івано-Франківськ, вул. Гірська, буд. 21",
+        "status": "зареєстровано",
+        "termination": "відсутні",
+        "bankruptcy": "відсутні",
+        "reg_days_ago": 1600,
+        "change_days_ago": 800,
+        "change_note": "зміна місцезнаходження",
+        "extract_days_ago": 3,
+        "kved": [("79.12", "Діяльність туристичних операторів", True)],
+        "head": ("ПАВЛЮК ОКСАНА ІВАНІВНА", "директор", 1600),
+        "signatories": [("ПАВЛЮК ОКСАНА ІВАНІВНА", "керівник")],
+        "authority_limits": "відсутні",
+        # The founder and UBO matches the (fictional) list of persons linked to terrorism -> Annex 14 procedure.
+        "founders": [{"name": "ГРОМОВ ЄВГЕН МАРКОВИЧ", "kind": "person", "country": "UA",
+                      "share": 100.0, "amount": 50000.00}],
+        "capital": 50000.00,
+        "kbv": [{"name": "ГРОМОВ ЄВГЕН МАРКОВИЧ", "citizenship": "Україна",
+                 "influence": "прямий вирішальний вплив", "share": 100.0}],
+        "kbv_absent_reason": None,
+        "structure_note": "Структура власності: фізична особа ГРОМОВ Є.М. володіє 100% статутного капіталу.",
+        "scan": False,
+        "expected": {"decision": "stop_escalate", "risk_level": "unacceptable",
+                     "statuses": {"R09": "STOP"}},
     },
 ]
 

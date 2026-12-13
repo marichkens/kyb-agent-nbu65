@@ -27,5 +27,5 @@ def run(ctx: Context) -> list[RuleResult]:
             id=rid, title=Text(uk=rc["title_uk"], en=rc["title_en"]), status=f.status,
             basis=Text(uk=rc["basis"]["uk"], en=rc["basis"]["en"]), basis_verified=rc["basis"].get("verified", False),
             message=Text(uk=f.uk, en=f.en), evidence=f.evidence, documents=f.documents, points=pts,
-            risk_floor=f.risk_floor, notes=f.notes, criteria=f.criteria))
+            risk_floor=f.risk_floor, notes=f.notes, criteria=f.criteria, stop_actions=f.stop_actions))
     return out

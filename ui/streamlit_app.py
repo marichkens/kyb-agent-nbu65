@@ -202,12 +202,18 @@ tabs = st.tabs([T("decision"), T("rules"), T("fields"), T("ownership"), T("anket
 
 # ---------------------------------------------------------------- decision
 with tabs[0]:
+    for a in v.get("stop_actions", []):
+        dl = f"  \n**{T('suo_deadline')}: {a['deadline']}** — {T('suo_note')}" if a.get("deadline") else ""
+        st.error(f"**{a['title'][lang]}**{' — ' + a['subject'] if a.get('subject') else ''}  \n{a['action'][lang]}  \n"
+                 f"{T('legal_ground')}: {a.get('law_ref') or T('ground_by_fm')} · {a['basis']}{dl}")
     for n in v.get("notes", []):
         st.warning(n[lang])
     st.markdown(f"#### {T('documents')}")
     if v["documents"]:
         for d in v["documents"]:
             st.markdown(f"- {d[lang]}")
+    elif v["decision"] == "stop_escalate":
+        st.info(T("no_documents_stop"))
     else:
         st.success(T("no_documents"))
     if v.get("criteria"):
