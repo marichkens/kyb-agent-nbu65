@@ -1,11 +1,96 @@
-# ILLUSTRATIVE bank-internal list of higher-risk activity codes (КВЕД-2010).
-version: "demo-2026-12"
-codes:
-  "46.90": "Неспеціалізована оптова торгівля — типова для транзитних компаній"
-  "46.72": "Оптова торгівля металами та металевими рудами"
-  "47.77": "Роздрібна торгівля годинниками та ювелірними виробами"
-  "64.92": "Інші види кредитування"
-  "64.99": "Надання інших фінансових послуг"
-  "66.19": "Інша допоміжна діяльність у сфері фінансових послуг"
-  "68.10": "Купівля та продаж власного нерухомого майна"
-  "92.00": "Організування азартних ігор"
+# Activity risk criteria (Reg. 65, Annex 19 sec. I p. 3(4)-(5)), mapped to KVED-2010 codes.
+# ILLUSTRATIVE mapping: Annex 19 names kinds of activity, not codes; compliance maintains
+# the mapping. `status`: WARN — the rule flags it; INFO — recorded as a risk criterion
+# (sec. IV p. 66) without points. `risk_floor`: mandatory minimum level (sec. IV p. 60).
+# `keywords` match the activity names in the extract; `legal_form_markers` match the legal form.
+version: "demo-2026-12.1"
+
+categories:
+  gambling:
+    uk: "азартні ігри, лотереї"
+    en: "gambling, lotteries"
+    basis: "дод. 19 розд. I п. 3 пп. 4"
+    status: WARN
+    codes: ["92.00"]
+  real_estate_luxury:
+    uk: "торгівля нерухомістю, предметами розкоші, антикваріатом, творами мистецтва"
+    en: "trade in real estate, luxury goods, antiques, works of art"
+    basis: "дод. 19 розд. I п. 3 пп. 4"
+    status: WARN
+    codes: ["68.10", "68.31", "47.77", "47.79"]
+  precious_metals:
+    uk: "торгівля дорогоцінними металами та камінням"
+    en: "trade in precious metals and stones"
+    basis: "дод. 19 розд. I п. 3 пп. 4"
+    status: WARN
+    codes: ["24.41", "32.12", "46.48", "46.72"]
+  weapons:
+    uk: "виробництво та/або торгівля зброєю, боєприпасами, військовою технікою"
+    en: "manufacture of / trade in weapons, ammunition, military equipment"
+    basis: "дод. 19 розд. I п. 3 пп. 4–5"
+    status: WARN
+    codes: ["25.40", "30.40"]
+  nuclear:
+    uk: "матеріали ядерних реакторів"
+    en: "nuclear reactor materials"
+    basis: "дод. 19 розд. I п. 3 пп. 4"
+    status: WARN
+    codes: ["24.46"]
+  sports_clubs:
+    uk: "професійні спортивні клуби"
+    en: "professional sports clubs"
+    basis: "дод. 19 розд. I п. 3 пп. 4"
+    status: WARN
+    codes: ["93.12"]
+  reinsurance:
+    uk: "послуги з перестрахування"
+    en: "reinsurance"
+    basis: "дод. 19 розд. I п. 3 пп. 4"
+    status: WARN
+    codes: ["65.20"]
+  financial_investment:
+    uk: "посередництво з іноземною валютою (Forex), інвестиційні послуги, бінарні опціони"
+    en: "foreign-exchange intermediation (Forex), investment services, binary options"
+    basis: "дод. 19 розд. I п. 3 пп. 4"
+    status: WARN
+    codes: ["64.30", "64.99", "66.12", "66.19", "66.30"]
+  virtual_assets:
+    uk: "діяльність, пов'язана з віртуальними активами"
+    en: "virtual-asset activity"
+    basis: "дод. 19 розд. I п. 3 пп. 4; розд. IV п. 60 пп. 1"
+    status: WARN
+    risk_floor: high
+    codes: []
+    keywords: ["віртуальн", "криптовалют", "крипто"]
+  npo:
+    uk: "неприбуткова організація (крім ОСББ)"
+    en: "non-profit organisation (except condominiums)"
+    basis: "дод. 19 розд. I п. 3 пп. 4; дод. 7"
+    status: WARN
+    codes: ["94.11", "94.12", "94.20", "94.91", "94.92", "94.99"]
+    legal_form_markers: ["громадська організація", "благодійна організація", "релігійна організація", "політична партія"]
+    exclude_legal_form_markers: ["об'єднання співвласників"]
+  hard_to_verify_services:
+    uk: "послуги, які важко документально підтвердити (реклама, маркетинг, консалтинг, дослідження ринку, IT)"
+    en: "services that are hard to evidence (advertising, marketing, consulting, market research, IT)"
+    basis: "дод. 19 розд. I п. 3 пп. 4"
+    status: INFO
+    codes: ["62.01", "62.02", "62.09", "70.21", "70.22", "73.11", "73.12", "73.20"]
+  corruption_pharma:
+    uk: "фармацевтика, наркотичні речовини (прекурсори) — високий корупційний ризик"
+    en: "pharmaceuticals, narcotic substances (precursors) — high corruption risk"
+    basis: "дод. 19 розд. I п. 3 пп. 5"
+    status: WARN
+    codes: ["21.10", "21.20", "46.46"]
+  corruption_extraction:
+    uk: "видобуток руд, дорогоцінного каміння, нафти, газу; користування надрами — високий корупційний ризик"
+    en: "mining of ores, precious stones, oil, gas; subsoil use — high corruption risk"
+    basis: "дод. 19 розд. I п. 3 пп. 5"
+    status: WARN
+    codes: ["06.10", "06.20", "07.10", "07.29", "08.11", "08.12", "08.99", "09.10", "19.20"]
+  bank_transit:
+    uk: "внутрішній перелік банку: типові для транзитних схем види діяльності"
+    en: "bank internal list: activities typical of transit schemes"
+    basis: "внутрішні правила банку"
+    status: WARN
+    codes: ["46.90", "64.92"]

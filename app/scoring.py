@@ -20,6 +20,11 @@ LEVELS = {
 }
 
 
+class RiskCriterion(BaseModel):
+    rule: str
+    text: Text
+
+
 class Verdict(BaseModel):
     score: float
     risk_level: str
@@ -30,6 +35,7 @@ class Verdict(BaseModel):
     documents: list[Text]
     manual_review: bool
     notes: list[Text] = []
+    criteria: list[RiskCriterion] = []  # risk criteria on the check date (Reg. 65 sec. IV p. 66)
 
 
 def aggregate(results: list[RuleResult], cfg: dict) -> Verdict:
@@ -66,6 +72,7 @@ def aggregate(results: list[RuleResult], cfg: dict) -> Verdict:
                 notes.append(n)
     return Verdict(score=score, risk_level=level, risk_label=LEVELS[level], decision=decision,
                    decision_label=DECISIONS[decision], counts=counts, documents=docs, notes=notes,
+                   criteria=[RiskCriterion(rule=r.id, text=c) for r in results for c in r.criteria],
                    manual_review=bool(counts["FAIL"]) or decision == "stop_escalate")
 
 

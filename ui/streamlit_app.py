@@ -134,9 +134,9 @@ if not r:
     st.title(T("app_title"))
     st.info(T("disclaimer"))
     st.markdown(
-        "**1.** PDF → **2.** поля з джерелом → **3.** R01–R16 → **4.** граф власності → **5.** висновок і документи → **6.** звіт"
+        "**1.** PDF → **2.** поля з джерелом → **3.** R01–R17 → **4.** граф власності → **5.** висновок і документи → **6.** звіт"
         if lang == "uk" else
-        "**1.** PDF → **2.** fields with sources → **3.** R01–R16 → **4.** ownership graph → **5.** decision and documents → **6.** report")
+        "**1.** PDF → **2.** fields with sources → **3.** R01–R17 → **4.** ownership graph → **5.** decision and documents → **6.** report")
     st.stop()
 
 pdf_bytes: bytes = st.session_state["pdf"]
@@ -208,6 +208,10 @@ with tabs[0]:
             st.markdown(f"- {d[lang]}")
     else:
         st.success(T("no_documents"))
+    if v.get("criteria"):
+        st.markdown(f"#### {T('criteria')} · {r['as_of']}")
+        for c in v["criteria"]:
+            st.markdown(f"- `{c['rule']}` {c['text'][lang]}")
     flagged = [x for x in r["rules"] if x["status"] in ("WARN", "FAIL", "STOP")]
     if flagged:
         st.markdown("#### " + ("Що знайшов агент" if lang == "uk" else "What the agent found"))

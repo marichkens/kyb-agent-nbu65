@@ -63,7 +63,7 @@ def test_r07_share_tolerance():
 def test_r08_nonresident():
     p = profile(founders=[Founder(name="X LTD", kind="legal", country="BZ", share_pct=100, evidence=EV)])
     f = r08.check(ctx(p))
-    assert f.status == Status.WARN and "підвищеного ризику" in f.uk
+    assert f.status == Status.WARN and "офшорна зона" in f.uk and f.risk_floor is None
 
 
 def _hit(score, full=True):

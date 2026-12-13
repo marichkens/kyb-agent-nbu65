@@ -33,7 +33,9 @@ thresholds:
   shell_repeat_changes_min: 2       # this many changes of one kind (director / UBO / name) ...
   shell_changes_lookback_months: 24 # ... within this window
   shell_weak_criteria: [kbv_is_officer]  # count only together with another criterion
-  holding_kved: ["64.20"]           # Annex 1 p. 7: transparent holdings are exempt
+  holding_kved: ["64.20"]
+  complex_structure_levels: 3       # R17: legal entities between the client and its UBOs that make a structure "unusually complex"
+  new_client_months: 3              # R17: a new client of the bank (Annex 19 sec. I p. 4(1)) — recorded, no points           # Annex 1 p. 7: transparent holdings are exempt
 
 # Points added to the risk score per status; the rule may override with its own weight.
 status_points:
@@ -131,3 +133,8 @@ rules:
     title_en: "Extract vs. client questionnaire"
     weight: 0.5
     basis: {uk: "Положення №65, дод. 1 п. 22–23; дод. 23", en: "Reg. 65, Annex 1 pp. 22–23; Annex 23", verified: false}
+  R17:
+    title_uk: "Правова форма і структура власності"
+    title_en: "Legal form and ownership structure"
+    weight: 1.0
+    basis: {uk: "Положення №65, дод. 19 розд. I п. 4; дод. 6 п. 4 пп. 3", en: "Reg. 65, Annex 19 sec. I p. 4; Annex 6 p. 4(3)", verified: false}

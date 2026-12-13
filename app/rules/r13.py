@@ -1,6 +1,6 @@
 """R13 — company younger than N months or recent change of owner/director."""
 
-from app.rules.base import Context, Finding, Status, evs
+from app.rules.base import Context, Finding, Status, Text, evs
 
 CHANGE_MARKERS = ("засновник", "учасник", "керівник", "бенефіціар", "власник")
 
@@ -30,6 +30,8 @@ def check(ctx: Context) -> Finding:
             flags_en.append(f"director appointed {p.head.since:%d.%m.%Y}")
             ev.append(p.head.evidence)
     if flags_uk:
-        return Finding(Status.WARN, "; ".join(flags_uk) + ".", "; ".join(flags_en) + ".", evs(*ev))
+        return Finding(Status.WARN, "; ".join(flags_uk) + ".", "; ".join(flags_en) + ".", evs(*ev),
+                       criteria=[Text(uk=f"{u} (дод. 19 розд. I п. 3 пп. 2, п. 5 пп. 2)", en=e)
+                                 for u, e in zip(flags_uk, flags_en)])
     return Finding(Status.PASS, "Компанія не нова, нещодавніх змін власника/керівника немає.",
                    "Not a new company; no recent change of owner/director.")

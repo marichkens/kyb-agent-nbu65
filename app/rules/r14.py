@@ -149,6 +149,7 @@ def check(ctx: Context) -> Finding:
                        f"Found: {lst_en}.", ev)
 
     n = len(crit)
+    criteria = [Text(uk=f"{c[0]} (дод. 19 розд. I п. 5)", en=c[1]) for c in crit]
     if n >= th["shell_criteria_for_high"]:
         note = Text(
             uk=f"Підозра на компанію-оболонку ({n} критерії): ризик щонайменше високий (п. 60 пп. 3). "
@@ -159,6 +160,6 @@ def check(ctx: Context) -> Finding:
                "records that decision.")
         return Finding(Status.WARN, f"Критерії компанії-оболонки ({n}): {lst_uk}. Потрібне спростування.",
                        f"Shell-company criteria ({n}): {lst_en}. Refutation required.", ev, docs,
-                       risk_floor="high", notes=[note])
+                       risk_floor="high", notes=[note], criteria=criteria)
     return Finding(Status.WARN, f"Критерій компанії-оболонки: {lst_uk}. Потрібні документи для спростування.",
-                   f"Shell-company criterion: {lst_en}. Documents required to refute it.", ev, docs)
+                   f"Shell-company criterion: {lst_en}. Documents required to refute it.", ev, docs, criteria=criteria)

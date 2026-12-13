@@ -35,6 +35,8 @@
 
 {% if r.verdict.notes %}<h2>{{ t('notes') }}</h2>
 <ul>{% for n in r.verdict.notes %}<li>{{ n[lang] }}</li>{% endfor %}</ul>{% endif %}
+{% if r.verdict.criteria %}<h2>{{ t('criteria') }} · {{ r.as_of }}</h2>
+<ul>{% for c in r.verdict.criteria %}<li><span class="muted">{{ c.rule }}</span> {{ c.text[lang] }}</li>{% endfor %}</ul>{% endif %}
 <h2>{{ t('documents') }}</h2>
 {% if r.verdict.documents %}<ul>{% for d in r.verdict.documents %}<li>{{ d[lang] }}</li>{% endfor %}</ul>
 {% else %}<p>{{ t('no_documents') }}</p>{% endif %}

@@ -69,6 +69,9 @@ def to_pdf(result, lang: str = "uk") -> bytes:
     if v.get("notes"):
         story.append(P(escape(t("notes", lang)), "h2"))
         story += [P("• " + escape(n[lang])) for n in v["notes"]]
+    if v.get("criteria"):
+        story.append(P(escape(f'{t("criteria", lang)} · {r["as_of"]}'), "h2"))
+        story += [P(f'• <font color="#5b6474">{escape(c["rule"])}</font> {escape(c["text"][lang])}') for c in v["criteria"]]
     story.append(P(escape(t("documents", lang)), "h2"))
     if v["documents"]:
         story += [P("• " + escape(d[lang])) for d in v["documents"]]

@@ -32,6 +32,7 @@ STRINGS: dict[str, dict[str, str]] = {
     "source": {"uk": "Джерело", "en": "Source"},
     "unverified_ref": {"uk": "пункт потребує звірки", "en": "point to be verified"},
     "documents": {"uk": "Документи до запиту в клієнта", "en": "Documents to request from the client"},
+    "criteria": {"uk": "Критерії ризику на дату перевірки (п. 66)", "en": "Risk criteria on the check date (p. 66)"},
     "notes": {"uk": "Що має врахувати працівник", "en": "What the officer must consider"},
     "no_documents": {"uk": "Додаткових документів не потрібно.", "en": "No additional documents required."},
     "fields": {"uk": "Витягнуті поля", "en": "Extracted fields"},

@@ -1,12 +1,53 @@
-# ILLUSTRATIVE demo lists. Production: FATF lists, the Cabinet of Ministers list of
-# offshore zones, NSDC decisions and the bank's own country-risk methodology.
-version: "demo-2026-12"
-aggressor: [RU]                # STOP / unacceptably high risk (R11)
-high_risk: [KP, IR, MM, BY, SY] # EDD (R08)
-elevated:  [CY, VG, BZ, PA, SC, AE, MT]  # non-resident holding / offshore-like: EDD questions (R08)
+# Geographic risk criteria (Reg. 65, Annex 19 sec. II p. 8).
+# ILLUSTRATIVE demo lists, NOT the current official lists. Production: load each list from
+# its source and version it: the Cabinet of Ministers order on offshore zones, FATF public
+# statements (black / grey lists), the European Commission list of high-risk third countries,
+# Transparency International CPI (corruption), Global Terrorism Index (terrorist financing).
+version: "demo-2026-12.1"
+
+aggressor: [RU]                # R11: STOP / unacceptably high risk
 aggressor_address_markers: ["москва", "санкт-петербург", "російська федерація", "росія", "рф,"]
-# R14: Cabinet of Ministers list of offshore zones (ILLUSTRATIVE subset; production:
-# the current CMU order). A founder/UBO registered here is a shell criterion.
+
+# R08 lists: label, basis and an optional mandatory minimum risk level.
+lists:
+  fatf_black:
+    uk: "чорний список FATF"
+    en: "FATF black list"
+    basis: "дод. 19 розд. II п. 8 пп. 4; розд. IV п. 60 пп. 4"
+    risk_floor: high
+    countries: [KP, IR, MM]
+  fatf_grey:
+    uk: "сірий список FATF"
+    en: "FATF grey list"
+    basis: "дод. 19 розд. II п. 8 пп. 4"
+    countries: [SY, YE, HT, SS]
+  eu_high_risk:
+    uk: "перелік Єврокомісії (слабкі режими ПВК/ФТ)"
+    en: "European Commission high-risk third countries"
+    basis: "дод. 19 розд. II п. 8 пп. 4"
+    countries: [KP, IR, MM, SY, YE, HT]
+  offshore_cmu:
+    uk: "офшорна зона (перелік КМУ)"
+    en: "offshore zone (Cabinet of Ministers list)"
+    basis: "дод. 19 розд. II п. 8 пп. 4"
+    countries: [VG, BZ, PA, SC, BS, KY, MH, VU, WS, AI, BM]
+  corruption_high:
+    uk: "підвищений корупційний ризик (TI CPI)"
+    en: "higher corruption risk (TI CPI)"
+    basis: "дод. 19 розд. II п. 8 пп. 4"
+    countries: [SY, YE, SS, VE, KP]
+  terrorism_high:
+    uk: "підвищений ризик фінансування тероризму (GTI)"
+    en: "higher terrorist-financing risk (GTI)"
+    basis: "дод. 19 розд. II п. 8 пп. 4"
+    countries: [SY, YE, AF, SO, ML]
+  bank_internal:
+    uk: "внутрішній перелік банку"
+    en: "bank internal list"
+    basis: "внутрішні правила банку"
+    countries: [BY, CY, AE, MT]
+
+# R14 reads these two keys directly.
 offshore_cmu: [VG, BZ, PA, SC, BS, KY, MH, VU, WS, AI, BM]
 # R14: director registered on the temporarily occupied territory (ILLUSTRATIVE markers).
 tot_address_markers: ["автономна республіка крим", "севастополь", "м. донецьк", "м. луганськ"]

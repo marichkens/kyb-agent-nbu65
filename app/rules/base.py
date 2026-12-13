@@ -43,6 +43,7 @@ class RuleResult(BaseModel):
     points: float = 0.0
     risk_floor: str | None = None  # minimum risk level this finding imposes (low|medium|high)
     notes: list[Text] = []         # what the officer must know about the consequences
+    criteria: list[Text] = []      # risk criteria found (Reg. 65 sec. IV p. 66), with or without points
 
 
 @dataclass
@@ -56,6 +57,7 @@ class Finding:
     documents: list[Text] = field(default_factory=list)
     risk_floor: str | None = None
     notes: list[Text] = field(default_factory=list)
+    criteria: list[Text] = field(default_factory=list)
 
 
 @dataclass
