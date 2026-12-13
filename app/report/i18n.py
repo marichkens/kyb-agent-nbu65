@@ -32,6 +32,18 @@ STRINGS: dict[str, dict[str, str]] = {
     "source": {"uk": "Джерело", "en": "Source"},
     "unverified_ref": {"uk": "пункт потребує звірки", "en": "point to be verified"},
     "documents": {"uk": "Документи до запиту в клієнта", "en": "Documents to request from the client"},
+    "anketa": {"uk": "Чернетка анкети (дод. 23)", "en": "Draft client questionnaire (Annex 23)"},
+    "anketa_hint": {"uk": "Джерело кожного пункту: виписка, реєстр, анкета клієнта або ця перевірка. Порожні пункти "
+                          "заповнює працівник; до анкети вносяться лише дані, підтверджені документами (дод. 1 п. 22).",
+                    "en": "Each item shows its source: the extract, the register, the client's questionnaire or this check. "
+                          "Empty items are for the officer; only data confirmed by documents goes into the questionnaire "
+                          "(Annex 1 p. 22)."},
+    "src_extract": {"uk": "виписка", "en": "extract"},
+    "src_register": {"uk": "реєстр", "en": "register"},
+    "src_questionnaire": {"uk": "анкета клієнта", "en": "client questionnaire"},
+    "src_check": {"uk": "перевірка", "en": "this check"},
+    "src_officer": {"uk": "заповнює працівник", "en": "for the officer"},
+    "next_review": {"uk": "Наступна актуалізація даних (дод. 1 п. 13)", "en": "Next update of client data (Annex 1 p. 13)"},
     "criteria": {"uk": "Критерії ризику на дату перевірки (п. 66)", "en": "Risk criteria on the check date (p. 66)"},
     "notes": {"uk": "Що має врахувати працівник", "en": "What the officer must consider"},
     "no_documents": {"uk": "Додаткових документів не потрібно.", "en": "No additional documents required."},

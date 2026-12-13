@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from datetime import date
+
 from pydantic import BaseModel
 
 from app.rules.base import RuleResult, Status, Text
@@ -36,6 +38,7 @@ class Verdict(BaseModel):
     manual_review: bool
     notes: list[Text] = []
     criteria: list[RiskCriterion] = []  # risk criteria on the check date (Reg. 65 sec. IV p. 66)
+    next_review: date | None = None     # next update of client data (Annex 1 p. 13)
 
 
 def aggregate(results: list[RuleResult], cfg: dict) -> Verdict:
@@ -91,3 +94,14 @@ def add_edd_notes(verdict: Verdict, ownership, th: dict) -> None:
                f"(дод. 6 п. 4 пп. 1): {lst}.",
             en=f"High risk: establish whether persons holding less than {thr}% exercise decisive influence "
                f"(Annex 6 p. 4(1)): {lst}."))
+
+
+def set_next_review(verdict: Verdict, as_of: date, th: dict) -> None:
+    """Annex 1 p. 13: at least yearly for high risk, every 3 years for medium, every 5 otherwise.
+    No date for unacceptable risk: business relations are not established."""
+    years = th.get("review_years", {}).get(verdict.risk_level)
+    if years:
+        try:
+            verdict.next_review = as_of.replace(year=as_of.year + years)
+        except ValueError:  # 29 February
+            verdict.next_review = as_of.replace(year=as_of.year + years, day=28)

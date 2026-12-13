@@ -64,7 +64,8 @@ def to_pdf(result, lang: str = "uk") -> bytes:
         Spacer(1, 6),
         P(f'<font color="{DECISION_COLORS[v["decision"]]}"><b>{escape(t("decision", lang))}: '
           f'{escape(v["decision_label"][lang])}</b></font> · {escape(t("risk", lang))}: {escape(v["risk_label"][lang])} · '
-          f'{escape(t("score", lang))}: {v["score"]}'),
+          f'{escape(t("score", lang))}: {v["score"]}'
+          + (f' · {escape(t("next_review", lang))}: {v["next_review"]}' if v.get("next_review") else "")),
     ]
     if v.get("notes"):
         story.append(P(escape(t("notes", lang)), "h2"))
@@ -100,6 +101,20 @@ def to_pdf(result, lang: str = "uk") -> bytes:
         story.append(P(escape(f'{o["name"]} — {o["effective_pct"]:.2f}%  ({" ; ".join(" → ".join(p) for p in o["paths"])})')))
     for u in r["ownership"]["unresolved"]:
         story.append(P(escape(f'{u["name"]} ({u.get("country") or "?"}) — {t("unresolved", lang)}: {u["reason"]}')))
+
+    if r.get("anketa"):
+        story.append(P(escape(t("anketa", lang)), "h2"))
+        story.append(P(escape(t("anketa_hint", lang)), "small"))
+        arows = [[P("№"), P(escape(t("field", lang))), P(escape(t("value", lang))), P("")]]
+        for a in r["anketa"]:
+            src = t("src_" + a["source"], lang) + (f' {a["evidence"]["page"]}/{a["evidence"]["line"]}' if a.get("evidence") else "")
+            arows.append([P(escape(a["no"])), P(escape(a["label"][lang])), P(escape(a["value"] or "—")),
+                          P(f'<font size="7" color="#5b6474">{escape(src)}</font>')])
+        atbl = Table(arows, colWidths=[11 * mm, 55 * mm, 88 * mm, 26 * mm], repeatRows=1)
+        atbl.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"),
+                                  ("LINEBELOW", (0, 0), (-1, -1), 0.3, colors.HexColor("#e3e6ec")),
+                                  ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#f3f4f7"))]))
+        story.append(atbl)
 
     story.append(P(escape(t("audit", lang)), "h2"))
     for s in r["audit"]:

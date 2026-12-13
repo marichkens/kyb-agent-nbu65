@@ -118,7 +118,13 @@ def check(ctx: Context) -> Finding:
             crit.append(("керівник зареєстрований на тимчасово окупованій території",
                          "director is registered on the temporarily occupied territory", [p.head.address.evidence], "head_tot"))
 
-    # 8. Repeated changes of director / UBO / name
+    # 8. No employees while the stated volume is significant (operational criterion, p. 5(3))
+    q = ctx.questionnaire
+    if q is not None and q.employees == 0 and (q.max_monthly_turnover_uah or 0) >= th["shell_no_staff_turnover_uah"]:
+        crit.append((f"немає працівників при обсязі операцій до {q.max_monthly_turnover_uah:,.0f} грн на місяць".replace(",", " "),
+                     "no employees with a significant monthly volume", [], "no_staff"))
+
+    # 9. Repeated changes of director / UBO / name
     recent = [c for c in p.change_history if _months(c.date, ctx.as_of) <= th["shell_changes_lookback_months"]]
     for kind, n in Counter(c.kind for c in recent).items():
         if kind in KIND_UK and n >= th["shell_repeat_changes_min"]:

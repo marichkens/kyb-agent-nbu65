@@ -1,4 +1,4 @@
-"""Runs R01..R17 in order and attaches title, basis and points from config."""
+"""Runs R01..R18 in order and attaches title, basis and points from config."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ import importlib
 
 from app.rules.base import Context, RuleResult, Status, Text
 
-RULE_IDS = [f"R{i:02d}" for i in range(1, 18)]
+RULE_IDS = [f"R{i:02d}" for i in range(1, 19)]
 
 
 def run(ctx: Context) -> list[RuleResult]:

@@ -88,6 +88,13 @@ categories:
     basis: "дод. 19 розд. I п. 3 пп. 5"
     status: WARN
     codes: ["06.10", "06.20", "07.10", "07.29", "08.11", "08.12", "08.99", "09.10", "19.20"]
+  public_procurement:
+    uk: "участь у державних закупівлях — високий корупційний ризик"
+    en: "public procurement — high corruption risk"
+    basis: "дод. 19 розд. I п. 3 пп. 5"
+    status: WARN
+    codes: []
+    questionnaire_flag: public_procurement
   bank_transit:
     uk: "внутрішній перелік банку: типові для транзитних схем види діяльності"
     en: "bank internal list: activities typical of transit schemes"

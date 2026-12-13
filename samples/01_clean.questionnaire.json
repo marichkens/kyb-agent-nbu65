@@ -6,6 +6,22 @@
   "beneficiaries": [
     "КОВАЛЕНКО ОЛЕНА МИКОЛАЇВНА"
   ],
+  "activity_description": "Вирощування та оптовий продаж зернових і олійних культур, 1 200 га в оренді",
+  "employees": 18,
+  "phones": [
+    "+380 53 200 00 01"
+  ],
+  "email": "office@sonyashnyk.example",
+  "services": [
+    "розрахунковий рахунок",
+    "зарплатний проєкт",
+    "інтернет-банкінг"
+  ],
+  "other_bank_accounts": [],
+  "sources_of_funds": "Виручка від продажу зерна переробникам і трейдерам",
+  "max_monthly_turnover_uah": 3000000,
+  "annual_revenue_uah": 28000000,
+  "public_procurement": false,
   "ownership": {
     "links": [
       {

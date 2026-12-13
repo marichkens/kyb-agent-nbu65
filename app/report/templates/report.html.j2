@@ -32,6 +32,7 @@
   <div class="card"><span class="muted">{{ t('risk') }}</span><b>{{ r.verdict.risk_label[lang] }}</b></div>
   <div class="card"><span class="muted">{{ t('score') }}</span><b>{{ r.verdict.score }}</b></div>
 </div>
+{% if r.verdict.next_review %}<p class="muted">{{ t('next_review') }}: {{ r.verdict.next_review }}</p>{% endif %}
 
 {% if r.verdict.notes %}<h2>{{ t('notes') }}</h2>
 <ul>{% for n in r.verdict.notes %}<li>{{ n[lang] }}</li>{% endfor %}</ul>{% endif %}
@@ -75,6 +76,13 @@
 {% for k in r.profile.kved %}<tr><td>{{ 'КВЕД' if lang == 'uk' else 'Activity (KVED)' }}</td><td>{{ k.code }} {{ k.name }}{% if k.primary %} *{% endif %}</td><td class="ev">{{ k.evidence.page }}/{{ k.evidence.line }}</td></tr>{% endfor %}
 </table>
 {% if r.grounding.ungrounded %}<p class="warn-ref">{{ t('ungrounded') }}: {{ r.grounding.ungrounded|join('; ') }}</p>{% endif %}
+
+{% if r.anketa %}<h2>{{ t('anketa') }}</h2>
+<p class="muted">{{ t('anketa_hint') }}</p>
+<table>
+<tr><th>№</th><th>{{ t('field') }}</th><th>{{ t('value') }}</th><th></th></tr>
+{% for a in r.anketa %}<tr><td>{{ a.no }}</td><td>{{ a.label[lang] }}</td><td>{{ a.value or '—' }}</td><td class="ev">{{ t('src_' ~ a.source) }}{% if a.evidence %} {{ a.evidence.page }}/{{ a.evidence.line }}{% endif %}</td></tr>{% endfor %}
+</table>{% endif %}
 
 <h2>{{ t('audit') }}</h2>
 <table>

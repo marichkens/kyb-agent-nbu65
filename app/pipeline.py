@@ -34,9 +34,10 @@ from app.extract.schema import CompanyProfile, Questionnaire
 from app.ingest.pdf_text import parse_pdf
 from app.ownership.compare import OwnershipComparison, compare
 from app.ownership.graph import OwnershipResult, build, build_declared, root_name
+from app.report import anketa as anketa_mod
 from app.rules import engine
 from app.rules.base import Context, RuleResult
-from app.scoring import Verdict, add_edd_notes, aggregate
+from app.scoring import Verdict, add_edd_notes, aggregate, set_next_review
 from app.validate.edrpou import is_valid
 
 
@@ -77,6 +78,7 @@ class CheckResult(BaseModel):
     versions: Versions
     llm_usage: dict | None = None
     audit: list[StepRecord]
+    anketa: list[anketa_mod.AnketaItem] = []  # draft questionnaire, Annex 23
 
 
 def choose_extractor(mode: str | None = None) -> str:
@@ -162,6 +164,7 @@ def run_check(pdf_path: str | Path, *, as_of: date | None = None, questionnaire:
     with log.step(8, "scoring") as s:
         verdict = aggregate(results, cfg)
         add_edd_notes(verdict, own, cfg["thresholds"])
+        set_next_review(verdict, as_of, cfg["thresholds"])
         s["summary"] = f"score {verdict.score}, risk {verdict.risk_level}, decision {verdict.decision}"
     with log.step(9, "report") as s:
         versions = Versions(
@@ -169,11 +172,13 @@ def run_check(pdf_path: str | Path, *, as_of: date | None = None, questionnaire:
             extractor=mode, model=(llm_meta or {}).get("model"), prompt=(llm_meta or {}).get("prompt_version"),
             registry=getattr(edr, "version", edr.name), sanctions_list=sanc.version, pep_list=pep.version,
             reference_files=reference_versions())
-        s["summary"] = "result assembled"
+        anketa = anketa_mod.build(profile, questionnaire, verdict, own_check, p_hits, as_of, registry is not None)
+        s["summary"] = (f"result assembled; questionnaire draft: "
+                        f"{sum(1 for a in anketa if a.source != 'officer')}/{len(anketa)} items filled")
     return CheckResult(
         id=uuid.uuid4().hex[:12], created_at=datetime.now(UTC).isoformat(timespec="seconds"), as_of=as_of,
         input=InputInfo(file_name=file_name or pdf_path.name, sha256=sha, pages=doc.pages,
                         is_scan=doc.is_scan, ocr_used=doc.ocr_used),
         profile=profile, grounding=grounding, ownership=own, client_ownership=client_own,
         ownership_check=own_check, sanctions_hits=s_hits, pep_hits=p_hits,
-        rules=results, verdict=verdict, versions=versions, llm_usage=llm_meta, audit=log.steps)
+        rules=results, verdict=verdict, anketa=anketa, versions=versions, llm_usage=llm_meta, audit=log.steps)

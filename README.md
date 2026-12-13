@@ -11,7 +11,7 @@
 
 ## Що робить агент
 
-Агент перетворює PDF-виписку на структурований профіль, проганяє 17 перевірок і видає **попередній висновок** (із Claude — 15–26 с і близько $0.06 на виписку):
+Агент перетворює PDF-виписку на структурований профіль, проганяє 18 перевірок і видає **попередній висновок** (із Claude — 15–26 с і близько $0.06 на виписку):
 
 | Висновок | Коли |
 |---|---|
@@ -25,9 +25,9 @@
 
 1. Завантажити PDF або обрати один із 7 синтетичних прикладів.
 2. Побачити витягнуті поля, а поруч — сторінку виписки з підсвіченим джерелом.
-3. Таблиця перевірок R01–R17: PASS / WARN / FAIL / STOP, пояснення, основа. Перелік критеріїв ризику за дод. 19 на дату перевірки (п. 66).
+3. Таблиця перевірок R01–R18: PASS / WARN / FAIL / STOP, пояснення, основа. Перелік критеріїв ризику за дод. 19 на дату перевірки (п. 66).
 4. Граф власності з непрямими частками; незазначені КБВ підсвічено. Якщо в анкеті є структура власності від клієнта (блок `ownership`, приклади `samples/0[1-3]_*.questionnaire.json`), поруч — граф за даними клієнта і таблиця розбіжностей з ЄДР з датою виявлення (дод. 4 п. 2-1).
-5. Висновок, рівень ризику, перелік документів до запиту.
+5. Висновок, рівень ризику, дата наступної актуалізації, перелік документів до запиту. Чернетка анкети за дод. 23 (35 пунктів із джерелом кожного) — окрема вкладка і розділ звіту.
 6. Завантажити звіт (PDF / HTML / JSON); зафіксувати рішення працівника. Інтерфейс поки лише українською, англійські звіти доступні через API (`?lang=en`).
 
 | # | Кейс | Результат агента |
@@ -72,7 +72,7 @@ make test
 
 ```
 PDF ─► 1 ingest ─► 2 quality ─► 3 extract ─► 4 ground ─► 5 enrich ─► 6 ownership ─► 7 rules ─► 8 scoring ─► 9 report
-        текст+      скан/OCR     Claude або    цитата є в    ЄДР (мок),    непрямі       R01–R17    ризик,       JSON/HTML/PDF
+        текст+      скан/OCR     Claude або    цитата є в    ЄДР (мок),    непрямі       R01–R18    ризик,       JSON/HTML/PDF
         координати               парсер        документі?    санкції, PEP  частки                    документи    + журнал аудиту
 ```
 
@@ -87,7 +87,7 @@ PDF ─► 1 ingest ─► 2 quality ─► 3 extract ─► 4 ground ─► 5 e
 ## Структура
 
 ```
-app/            pipeline.py, api.py, ingest/, extract/, validate/, enrich/, ownership/, rules/ (R01–R17), scoring.py, report/, audit.py
+app/            pipeline.py, api.py, ingest/, extract/, validate/, enrich/, ownership/, rules/ (R01–R18), scoring.py, report/, audit.py
 config/         rules.yaml (пороги, ваги, основа), reference/ (країни, КВЕД, тестові санкційні/PEP-списки, мок ЄДР)
 ui/             streamlit_app.py
 samples/        7 синтетичних PDF, expected.json, генератор
@@ -106,7 +106,7 @@ docs/           MEMO.md / MEMO.pdf, adr/, rules-traceability.md
 
 ## English summary
 
-A demo agent that turns a Ukrainian business-register (EDR) extract PDF into a structured company profile, runs 17 checks derived from NBU Regulation No.65 of 19.05.2020 and Law 361-IX, and returns a **preliminary** decision: *proceed*, *documents required* or *stop & escalate*. A bank officer makes the final call.
+A demo agent that turns a Ukrainian business-register (EDR) extract PDF into a structured company profile, runs 18 checks derived from NBU Regulation No.65 of 19.05.2020 and Law 361-IX, and returns a **preliminary** decision: *proceed*, *documents required* or *stop & escalate*. A bank officer makes the final call.
 
 **Live demo:** https://kyb-agent-nbu65-production.up.railway.app/ (password-protected, access on request; Ukrainian UI, synthetic data only).
 

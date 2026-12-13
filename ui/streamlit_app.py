@@ -134,9 +134,9 @@ if not r:
     st.title(T("app_title"))
     st.info(T("disclaimer"))
     st.markdown(
-        "**1.** PDF → **2.** поля з джерелом → **3.** R01–R17 → **4.** граф власності → **5.** висновок і документи → **6.** звіт"
+        "**1.** PDF → **2.** поля з джерелом → **3.** R01–R18 → **4.** граф власності → **5.** висновок і документи → **6.** звіт"
         if lang == "uk" else
-        "**1.** PDF → **2.** fields with sources → **3.** R01–R17 → **4.** ownership graph → **5.** decision and documents → **6.** report")
+        "**1.** PDF → **2.** fields with sources → **3.** R01–R18 → **4.** ownership graph → **5.** decision and documents → **6.** report")
     st.stop()
 
 pdf_bytes: bytes = st.session_state["pdf"]
@@ -189,6 +189,8 @@ c1.markdown(f"<div style='border:2px solid {DECISION_COLORS[v['decision']]};bord
 c2.metric(T("risk"), v["risk_label"][lang])
 c3.metric(T("score"), v["score"])
 c4.metric("WARN / FAIL / STOP", f"{v['counts']['WARN']} / {v['counts']['FAIL']} / {v['counts']['STOP']}")
+if v.get("next_review"):
+    st.caption(f"{T('next_review')}: {v['next_review']}")
 
 d1, d2, d3, _ = st.columns([1, 1, 1, 2])
 d1.download_button(T("download_pdf"), to_pdf(r, lang), f"kyb-{r['id']}-{lang}.pdf", "application/pdf")
@@ -196,7 +198,7 @@ d2.download_button(T("download_html"), to_html(r, lang), f"kyb-{r['id']}-{lang}.
 d3.download_button(T("download_json"), json.dumps(r, ensure_ascii=False, indent=2), f"kyb-{r['id']}.json",
                    "application/json")
 
-tabs = st.tabs([T("decision"), T("rules"), T("fields"), T("ownership"), T("audit"), T("officer_decision")])
+tabs = st.tabs([T("decision"), T("rules"), T("fields"), T("ownership"), T("anketa"), T("audit"), T("officer_decision")])
 
 # ---------------------------------------------------------------- decision
 with tabs[0]:
@@ -330,13 +332,21 @@ with tabs[3]:
                 if lang == "uk" else "No ownership structure from the client (`ownership` in the questionnaire) — "
                 "no check against the register.")
 
-# ---------------------------------------------------------------- audit
+# ---------------------------------------------------------------- draft questionnaire (Annex 23)
 with tabs[4]:
+    st.caption(T("anketa_hint"))
+    st.dataframe([{"№": a["no"], T("field"): a["label"][lang], T("value"): a["value"] or "—",
+                   ("Джерело" if lang == "uk" else "Source"): T("src_" + a["source"])
+                   + (f" {a['evidence']['page']}/{a['evidence']['line']}" if a.get("evidence") else "")}
+                  for a in r.get("anketa", [])], use_container_width=True, hide_index=True)
+
+# ---------------------------------------------------------------- audit
+with tabs[5]:
     st.dataframe(r["audit"], use_container_width=True, hide_index=True)
     st.json(r["versions"], expanded=False)
 
 # ---------------------------------------------------------------- officer decision
-with tabs[5]:
+with tabs[6]:
     st.caption(T("disclaimer"))
     with st.form("decision"):
         officer = st.text_input(T("officer"))

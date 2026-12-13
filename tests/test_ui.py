@@ -40,3 +40,15 @@ def test_ui_ownership_tab_compares_client_structure():
     assert not at.exception
     assert any("САВЧУК" in str(df.value) for df in at.dataframe)
     assert len(at.session_state["result"]["ownership_check"]["discrepancies"]) == 1
+
+
+def test_ui_shows_anketa_draft():
+    at = st_testing.AppTest.from_file(APP, default_timeout=60)
+    at.run()
+    at.sidebar.selectbox[0].set_value("01_clean").run()
+    at.sidebar.checkbox[0].check().run()
+    at.sidebar.selectbox[1].set_value("parser").run()
+    at.sidebar.button[0].click().run()
+    assert not at.exception
+    tables = [df.value for df in at.dataframe if "№" in df.value.columns]
+    assert tables and "31-1" in tables[0]["№"].tolist() and "41827369" in tables[0].to_string()

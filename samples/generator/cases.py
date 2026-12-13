@@ -257,8 +257,9 @@ REGISTRY_ONLY: list[dict] = [
 
 # Client questionnaires with the ownership structure the client submitted (Reg. 65, Annex 4 p. 2(1)).
 # `received_days_ago` becomes `received_on` relative to the base date.
-# 01: matches the register. 02: the client declares only the two UBOs from the extract and leaves the third
-# holding participant (25%) out of the structure. 03: the client discloses who stands behind the Cypriot holding.
+# 01: matches the register; purpose and volume are plausible.
+# 02: the client declares only the two UBOs from the extract and leaves the third holding participant (25%) out.
+# 03: the client discloses who stands behind the Cypriot holding; no sources of funds, large volume, no revenue.
 QUESTIONNAIRES = {
     "01_clean": {
         "full_name": f'{TOV} "СОНЯШНИК АГРОТЕХ"',
@@ -266,6 +267,16 @@ QUESTIONNAIRES = {
         "address": "36011, Полтавська обл., м. Полтава, вул. Квіткова, буд. 45, офіс 12",
         "head_name": "МЕЛЬНИК АНДРІЙ ВАСИЛЬОВИЧ",
         "beneficiaries": ["КОВАЛЕНКО ОЛЕНА МИКОЛАЇВНА"],
+        "activity_description": "Вирощування та оптовий продаж зернових і олійних культур, 1 200 га в оренді",
+        "employees": 18,
+        "phones": ["+380 53 200 00 01"],
+        "email": "office@sonyashnyk.example",
+        "services": ["розрахунковий рахунок", "зарплатний проєкт", "інтернет-банкінг"],
+        "other_bank_accounts": [],
+        "sources_of_funds": "Виручка від продажу зерна переробникам і трейдерам",
+        "max_monthly_turnover_uah": 3000000,
+        "annual_revenue_uah": 28000000,
+        "public_procurement": False,
         "ownership": {
             "received_days_ago": 1,
             "links": [{"owner": "КОВАЛЕНКО ОЛЕНА МИКОЛАЇВНА", "kind": "person", "country": "UA", "share_pct": 100.0}],
@@ -279,6 +290,16 @@ QUESTIONNAIRES = {
         "address": "49000, Дніпропетровська обл., м. Дніпро, просп. Річковий, буд. 101",
         "head_name": "ЛИСЕНКО ПАВЛО ОЛЕКСАНДРОВИЧ",
         "beneficiaries": ["БОНДАР СЕРГІЙ ІВАНОВИЧ", "ТКАЧЕНКО МАРІЯ ПЕТРІВНА"],
+        "activity_description": "Складська логістика та вантажні автоперевезення по Україні, 40 вантажівок",
+        "employees": 95,
+        "phones": ["+380 56 700 00 02"],
+        "parent_group": 'ТОВ "ДЛГ ХОЛДИНГ"',
+        "services": ["розрахунковий рахунок", "овердрафт", "інтернет-банкінг"],
+        "other_bank_accounts": ["АТ «ТЕСТ БАНК», UA00 0000 0000 0000 0000 0000 000"],
+        "sources_of_funds": "Оплата логістичних послуг від торговельних мереж",
+        "max_monthly_turnover_uah": 12000000,
+        "annual_revenue_uah": 130000000,
+        "public_procurement": False,
         "ownership": {
             "received_days_ago": 2,
             "links": [
@@ -300,6 +321,10 @@ QUESTIONNAIRES = {
         "edrpou": make_valid("3987164"),
         "address": "04070, м. Київ, вул. Лугова, буд. 17, офіс 3",
         "head_name": "ГРИЦЕНКО ДМИТРО ЮРІЙОВИЧ",
+        "activity_description": "Оптова торгівля різними товарами, консультаційні послуги",
+        "employees": 2,
+        "services": ["розрахунковий рахунок", "валютний рахунок", "зовнішньоекономічні платежі"],
+        "max_monthly_turnover_uah": 40000000,
         "ownership": {
             "received_days_ago": 1,
             "links": [
@@ -311,5 +336,20 @@ QUESTIONNAIRES = {
             "beneficiaries": [{"name": "NIKOLAOU ANDREAS", "share_pct": 100.0, "citizenship": "CY",
                                "nature": "indirect"}],
         },
+    },
+    # 07: no staff, large stated volume, public procurement, revenue far below the volume.
+    "07_shell_indicators": {
+        "full_name": f'{TOV} "ВЕКТОР МЕДІА ПРОМО"',
+        "edrpou": make_valid("4473019"),
+        "address": "61002, Харківська обл., м. Харків, вул. Садова, буд. 8, кв. 14",
+        "head_name": "ОСТАПЧУК ВІКТОР ГЕННАДІЙОВИЧ",
+        "beneficiaries": ["ОСТАПЧУК ВІКТОР ГЕННАДІЙОВИЧ"],
+        "activity_description": "Рекламні та маркетингові послуги для учасників тендерів",
+        "employees": 0,
+        "services": ["розрахунковий рахунок"],
+        "sources_of_funds": "Оплата рекламних послуг",
+        "max_monthly_turnover_uah": 15000000,
+        "annual_revenue_uah": 2000000,
+        "public_procurement": True,
     },
 }

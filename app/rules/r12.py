@@ -28,6 +28,9 @@ def _matches(ctx: Context) -> list[tuple[str, dict, list]]:
                 not any(m in form for m in c.get("exclude_legal_form_markers", [])):
             labels.append("організаційно-правова форма")
             ev.append(p.legal_form.evidence)
+        flag = c.get("questionnaire_flag")
+        if flag and ctx.questionnaire is not None and getattr(ctx.questionnaire, flag, None):
+            labels.append("анкета клієнта")
         if labels:
             out.append((key, c, [labels, ev]))
     return out

@@ -148,7 +148,12 @@ class ClientOwnership(BaseModel):
 
 
 class Questionnaire(BaseModel):
-    """Optional client questionnaire (анкета) for R16."""
+    """Client questionnaire (анкета): what the client states before business relations.
+
+    Identification fields are checked against the extract (R16); the purpose and nature
+    of the relationship (Reg. 65, Annex 1 pp. 5, 5-1) by R18; together with the extract
+    they make the draft questionnaire of Annex 23.
+    """
 
     full_name: str | None = None
     edrpou: str | None = None
@@ -156,3 +161,15 @@ class Questionnaire(BaseModel):
     head_name: str | None = None
     beneficiaries: list[str] = []
     ownership: ClientOwnership | None = None
+    # Annex 23 / Annex 1 p. 5: purpose and nature of the business relationship
+    activity_description: str | None = None      # п. 27 зміст/суть діяльності; дод. 1 п. 5 пп. 1
+    employees: int | None = None                 # п. 5
+    phones: list[str] = []                       # п. 9
+    email: str | None = None                     # п. 11
+    parent_group: str | None = None              # п. 24 материнська компанія / група
+    services: list[str] = []                     # п. 28 послуги банку; дод. 1 п. 5 пп. 3
+    other_bank_accounts: list[str] = []          # п. 30
+    sources_of_funds: str | None = None          # п. 31
+    max_monthly_turnover_uah: float | None = None  # п. 31-1; дод. 1 п. 5 пп. 4
+    annual_revenue_uah: float | None = None      # дод. 1 п. 5-1: фінансова спроможність
+    public_procurement: bool | None = None       # дод. 19 розд. I п. 3 пп. 5

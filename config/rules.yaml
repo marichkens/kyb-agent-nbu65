@@ -35,7 +35,11 @@ thresholds:
   shell_weak_criteria: [kbv_is_officer]  # count only together with another criterion
   holding_kved: ["64.20"]
   complex_structure_levels: 3       # R17: legal entities between the client and its UBOs that make a structure "unusually complex"
-  new_client_months: 3              # R17: a new client of the bank (Annex 19 sec. I p. 4(1)) — recorded, no points           # Annex 1 p. 7: transparent holdings are exempt
+  new_client_months: 3
+  turnover_to_revenue_max: 1.5      # R18: annual volume / stated revenue above this -> evidence of capacity (Annex 1 p. 5-1)
+  capacity_check_from_uah: 5000000  # R18: monthly volume from which capacity evidence is asked when no revenue is stated
+  shell_no_staff_turnover_uah: 1000000  # R14: no employees with at least this monthly volume (Annex 19 I.5(3))
+  review_years: {high: 1, medium: 3, low: 5}  # next update of client data (Annex 1 p. 13)              # R17: a new client of the bank (Annex 19 sec. I p. 4(1)) — recorded, no points           # Annex 1 p. 7: transparent holdings are exempt
 
 # Points added to the risk score per status; the rule may override with its own weight.
 status_points:
@@ -138,3 +142,8 @@ rules:
     title_en: "Legal form and ownership structure"
     weight: 1.0
     basis: {uk: "Положення №65, дод. 19 розд. I п. 4; дод. 6 п. 4 пп. 3", en: "Reg. 65, Annex 19 sec. I p. 4; Annex 6 p. 4(3)", verified: false}
+  R18:
+    title_uk: "Мета й характер ділових відносин"
+    title_en: "Purpose and nature of the business relationship"
+    weight: 0.5
+    basis: {uk: "Положення №65, дод. 1 п. 5, 5-1; дод. 23 п. 27–31-1", en: "Reg. 65, Annex 1 pp. 5, 5-1; Annex 23 pp. 27–31-1", verified: false}
