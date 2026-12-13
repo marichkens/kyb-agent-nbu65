@@ -1,9 +1,9 @@
 # KYB-агент: попередня перевірка юрособи за Положенням НБУ №65
 
-> ### 🐱 [DEMO](https://kyb-agent-nbu65-production.up.railway.app/)
+> ### 🐱 [Демо](https://kyb-agent-nbu65-production.up.railway.app/)
 >
 >
-> **Demo · synthetic data only.**
+> **Демо · лише синтетичні дані.**
 
 ## Проблема
 
@@ -84,7 +84,7 @@ PDF ─► 1 ingest ─► 2 quality ─► 3 extract ─► 4 ground ─► 5 e
 - **Комплаєнс змінює пороги без розробника:** `config/rules.yaml`, довідники в `config/reference/`.
 - **Відтворюваність:** кожен висновок зберігає версії правил, моделі, промпту, довідників і хеш вхідного файлу.
 
-Деталі: [docs/MEMO.md](docs/MEMO.md) (архітектурні рішення і що змінити для продакшну), [docs/adr/](docs/adr/), [docs/rules-traceability.md](docs/rules-traceability.md).
+Деталі: [docs/MEMO.md](docs/MEMO.md) (архітектурні рішення і що змінити для продакшну), [docs/adr/](docs/adr/).
 
 ## Структура
 
@@ -93,8 +93,8 @@ app/            pipeline.py, api.py, ingest/, extract/, validate/, enrich/, owne
 config/         rules.yaml (пороги, ваги, основа), reference/ (країни, КВЕД, тестові санкційні/PEP-списки, мок ЄДР)
 ui/             streamlit_app.py
 samples/        9 синтетичних PDF, expected.json, генератор
-tests/          unit по правилах, e2e по 6 кейсах, тест LLM-шляху з фейковим клієнтом, eval екстракції
-docs/           MEMO.md / MEMO.pdf, adr/, rules-traceability.md
+tests/          unit по правилах, e2e по 9 кейсах, тест LLM-шляху з фейковим клієнтом, eval екстракції
+docs/           MEMO.md, adr/
 ```
 
 ## Обмеження
@@ -103,19 +103,3 @@ docs/           MEMO.md / MEMO.pdf, adr/, rules-traceability.md
 - Посилання на пункти Положення №65 відповідають редакції від 10.10.2026, але ще не підписані фінмоніторингом: у звіті вони позначені «пункт потребує звірки» (`verified: false` у `rules.yaml`).
 - ЄДР, санкційні й PEP-списки — локальні моки. Детермінований парсер знає лише формат синтетичних виписок; для реальних виписок потрібен LLM-екстрактор.
 - Поза межами демо: верифікація фізосіб, моніторинг операцій, повідомлення до Держфінмоніторингу, інтеграція з АБС.
-
----
-
-## English summary
-
-A demo agent that turns a Ukrainian business-register (EDR) extract PDF into a structured company profile, runs 18 checks derived from NBU Regulation No.65 of 19.05.2020 and Law 361-IX, and returns a **preliminary** decision: *proceed*, *documents required* or *stop & escalate*. A bank officer makes the final call.
-
-**Live demo:** https://kyb-agent-nbu65-production.up.railway.app/ (password-protected, access on request; Ukrainian UI, synthetic data only).
-
-- **The LLM extracts, rules decide.** Claude copies values with verbatim quotes under a strict JSON schema and has no tools; deterministic Python rules set PASS/WARN/FAIL/STOP.
-- **Every fact is grounded** to a page and line; ungrounded values are discarded.
-- **Ownership graph** computes indirect shares to find UBOs at ≥25%.
-- **Sanctions/PEP screening** with Ukrainian→Latin transliteration (CMU Resolution No.55) and fuzzy matching.
-- **Bilingual** UI and reports (Ukrainian / English); JSON, HTML and PDF output; audit trail with versions of rules, model, prompt and reference data.
-
-Run: `cp .env.example .env && docker compose up --build`, then open http://localhost:8501. Without an API key the agent runs fully offline with a deterministic parser. Set `KYB_UI_PASSWORD` to protect the demo with a password; a signed cookie keeps the browser signed in for 1 day.

@@ -1,4 +1,4 @@
-.PHONY: install test lint samples samples-today api ui eval eval-llm memo flow-page
+.PHONY: install test lint samples samples-today api ui eval eval-llm
 
 install:
 	python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
@@ -24,11 +24,5 @@ ui:
 eval:
 	.venv/bin/python -m tests.eval.run_eval --extractor parser
 
-flow-page:
-	.venv/bin/python scripts/build_flow_page.py
-
 eval-llm:
 	.venv/bin/python -m tests.eval.run_eval --extractor llm
-
-memo:
-	.venv/bin/python scripts/md2pdf.py docs/MEMO.md docs/MEMO.pdf
